@@ -1,0 +1,47 @@
+Consentimiento Informado y Autorización para el Tratamiento de Datos Personales
+
+Curso: Algoritmia y Programación 
+1. Objeto
+
+Usted está siendo invitado(a) a participar en un cuestionario y estudio académico desarrollado en el marco del curso. Antes de continuar, es importante que conozca cómo se usará la información que nos proporcione.
+2. Datos que se recopilan
+
+Como parte de este ejercicio, se podrá recolectar información como:
+
+    Sus respuestas al cuestionario.
+    Registros de su participación en el curso o plataforma (por ejemplo, actividad, avances, interacciones o métricas de uso).
+
+3. Finalidad del tratamiento
+
+La información recolectada será utilizada exclusivamente con fines académicos e internos, específicamente para:
+
+    Analizar el desempeño y la experiencia de los estudiantes en el curso.
+    Identificar oportunidades de mejora en el contenido, la metodología o las herramientas utilizadas.
+    Generar estadísticas o reportes agregados que apoyen la toma de decisiones pedagógicas.
+
+Los datos no serán utilizados con fines comerciales, ni serán vendidos, cedidos o compartidos con terceros ajenos al proyecto, salvo obligación legal.
+4. Base legal
+
+Este tratamiento de datos se realiza en cumplimiento de:
+
+    El artículo 15 de la Constitución Política de Colombia, que consagra el derecho al hábeas data.
+    La Ley Estatutaria 1581 de 2012, "Por la cual se dictan disposiciones generales para la protección de datos personales".
+    El Decreto 1377 de 2013, reglamentario de la Ley 1581 de 2012.
+
+5. Carácter voluntario
+
+Su participación en este cuestionario/estudio es voluntaria. Usted puede:
+
+    Negarse a participar sin que esto genere ninguna consecuencia académica negativa.
+    Dejar de responder en cualquier momento sin necesidad de justificación.
+
+6. Declaración de autorización
+
+Al continuar y responder este cuestionario, usted declara que:
+
+    Ha leído y comprendido la información anterior.
+    Otorga su autorización libre, previa, expresa e informada para que sus datos personales y respuestas sean tratados conforme a lo aquí descrito.
+
+Al continuar con este cuestionario, se entenderá que usted ha leído y autorizado el tratamiento de sus datos conforme a lo descrito en este documento.
+
+

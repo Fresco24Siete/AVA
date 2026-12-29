@@ -1,0 +1,115 @@
+\documentclass[10.5pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+
+\usepackage[spanish,es-tabla,es-noquoting,es-noshorthands]{babel}
+\usepackage[margin=2.0cm,headheight=14pt]{geometry}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+
+\definecolor{uisverde}{HTML}{1B5E20}
+\definecolor{uisverdeclaro}{HTML}{E8F5E9}
+\definecolor{azulinsumo}{HTML}{0D47A1}
+\definecolor{azulclaro}{HTML}{E3F2FD}
+\definecolor{grisborde}{HTML}{CFD8DC}
+\definecolor{gristexto}{HTML}{37474F}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\titleformat{\section}{\large\bfseries\color{uisverde}}{\thesection.}{0.5em}{}[\titlerule]
+\titlespacing{\section}{0pt}{10pt}{5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\color{gristexto} EISI -- UIS \textbar{} Proyecto de Grado \texttt{pg1435} (AVA -- Curso 41333)}
+\rhead{\footnotesize\color{gristexto} Gu\'ia de Operaci\'on Com\'un Docente (\texttt{Anexo B.4})}
+\cfoot{\footnotesize\color{gristexto} P\'agina \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+
+\begin{document}
+
+% Encabezado
+\begin{tcolorbox}[colback=uisverdeclaro!60!white, colframe=uisverde, boxrule=1pt, arc=2mm, left=4mm, right=4mm, top=3mm, bottom=3mm]
+  {\normalsize\bfseries\color{uisverde} GU\'IA DE OPERACI\'ON COM\'UN DOCENTE (GRUPO EXPERIMENTAL vs.\ GRUPO CONTROL)}\\[0.3em]
+  {\small\textbf{Soporte metodol\'ogico del \texttt{Anexo B.4} (Mitigaci\'on de Sesgo Docente y Contaminaci\'on):} Proyecto \texttt{pg1435} -- \emph{Ambiente Virtual de Aprendizaje (AVA) en Moodle-UIS para el curso \texttt{41333 -- Algoritmos y Programaci\'on}, Ingenier\'ia en Inteligencia Artificial, EISI-UIS.}}\\[0.25em]
+  {\footnotesize\color{gristexto}\textbf{Cohorte:} 2026-2 \quad\textbar\quad \textbf{Director:} Jheyston Omar Serrano Luna, MSc \quad\textbar\quad \textbf{Autores:} Diego A.\ L\'opez Camacho (2200162) y Bryan A.\ Silva Vergel (2221102)}
+\end{tcolorbox}
+
+\section{Prop\'osito Metodol\'ogico}
+
+Conforme al \textbf{Anexo B.4} del Plan de Trabajo de Grado (\texttt{pg1435}, p\'ag.\ 30), una de las principales amenazas a la validez interna en un dise\~no cuasi-experimental con grupo control concurrente es el \textbf{sesgo docente} (diferencias en temario, exigencia o condiciones de evaluaci\'on) y la \textbf{contaminaci\'on entre grupos}. Esta gu\'ia formaliza los elementos homologados entre el \textbf{Grupo Experimental (AVA, $n = 13$)} y el \textbf{Grupo Control (modalidad tradicional, $n = 8$)} durante el semestre \texttt{2026-2}, garantizando que la diferencia sistem\'atica entre ambos corresponda a la \textbf{Variable Independiente (VI)}: el uso del ecosistema AVA.
+
+\section{Elementos Estandarizados entre Grupo Experimental y Grupo Control}
+
+\renewcommand{\arraystretch}{1.28}
+{\small
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|Y|}
+\hline
+\rowcolor{uisverdeclaro!75!white}
+\textbf{Dimensi\'on del curso} & \textbf{Grupo Experimental (con AVA)} & \textbf{Grupo Control (tradicional)} \\ \hline
+\textbf{Microcurr\'iculo y progresi\'on tem\'atica} &
+\multicolumn{2}{p{\dimexpr\textwidth-3.5cm-4\tabcolsep-2\arrayrulewidth\relax}|}{Mismo plan de asignatura oficial \texttt{41333}: 12 semanas nucleares (fundamentos, pseudoc\'odigo y diagramas, condicionales, ciclos, b\'usqueda y ordenamiento, matrices, funciones y colecciones, archivos/arreglos, an\'alisis de datos con \texttt{NumPy/Pandas/Matplotlib}, POO y modelado UML).} \\ \hline
+\textbf{Microcompetencias evaluadas (PEP)} &
+\multicolumn{2}{p{\dimexpr\textwidth-3.5cm-4\tabcolsep-2\arrayrulewidth\relax}|}{Mismo alcance evaluativo sobre las 3 microcompetencias medibles en programaci\'on: \texttt{mCC87} (modelado algor\'itmico), \texttt{mCP17} (matem\'aticas aplicadas a programaci\'on) y \texttt{mCC103} (abstracci\'on y descomposici\'on).} \\ \hline
+\textbf{Clases presenciales e intensidad horaria} &
+\multicolumn{2}{p{\dimexpr\textwidth-3.5cm-4\tabcolsep-2\arrayrulewidth\relax}|}{Misma intensidad horaria semanal, explicaci\'on conceptual del curso y acompa\~namiento presencial del docente.} \\ \hline
+\textbf{Evaluaci\'on sumativa oficial (\texttt{VD1}, 0.0--5.0)} &
+Mismos parciales, criterios de calificaci\'on y escala UIS. Las notas autom\'aticas del AVA \textbf{no} se volcaron al libro compartido de Moodle para no alterar la estructura evaluativa frente al grupo control. &
+Mismos parciales, criterios de calificaci\'on y escala UIS del curso \texttt{41333}. \\ \hline
+\textbf{Entorno de pr\'actica (diferencia controlada -- VI)} &
+Acceso desde Moodle-UIS v\'ia \textbf{LTI 1.1} a JupyterHub con cuadernillos semanales autocalificados (\texttt{semana\_01}--\texttt{semana\_12}, $\sim$35 min desde sem.\ 3), pistas escalonadas, int\'erprete \texttt{pseudo\_uis}, Tutor IA socr\'atico (cuota de 5 consultas/cuadernillo) y panel de progreso \texttt{N1/N2/N3}. &
+Pr\'actica en modalidad tradicional del curso (gu\'ias/talleres convencionales, entorno local o est\'andar sin cuadernillos autocalificados del AVA ni Tutor IA integrado). \\ \hline
+\end{tabularx}
+}
+
+\section{Protocolo Com\'un de Aplicaci\'on de Instrumentos (\texttt{Anexo B.3})}
+
+Para asegurar comparabilidad estricta en las mediciones pre y post (\textbf{A4.2}), ambos grupos siguieron el mismo protocolo operativo:
+
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt, topsep=3pt]
+  \item \textbf{Consentimiento Informado (Ley 1581 de 2012 y Decreto 1377 de 2013):} integrado como requisito obligatorio al inicio de cada instrumento digital, con autorizaci\'on expresa verificada en el $100\%$ de los participantes analizados ($21/21$ al cierre).
+  \item \textbf{Pre-Test (Evaluaci\'on Diagn\'ostica -- 19 de agosto de 2026):} aplicado antes de iniciar la intervenci\'on formal ($n = 29$ registros iniciales), con el mismo formulario objetivo (36 preguntas / 36 puntos), opci\'on anti-adivinaci\'on \emph{``No s\'e / no respondo''} y verificaci\'on de equivalencia basal inicial ($47{,}7\%$ AVA vs.\ $47{,}2\%$ Control).
+  \item \textbf{Post-Test y Cuestionario de Percepci\'on (23 de noviembre de 2026):} aplicados al cierre de la intervenci\'on en condiciones equivalentes para ambos grupos: mismo instrumento objetivo de cierre (25 preguntas / 32 puntos), misma ventana de tiempo (35--40 minutos), resoluci\'on individual sin ejecuci\'on de c\'odigo ni asistencia externa de IA, y mismo cuestionario base de percepci\'on (14 \'items Likert comunes + \'item 13 de control de \emph{efecto novedad} + preguntas abiertas; el bloque t\'ecnico de uso del AVA se habilit\'o \'unicamente para el grupo experimental).
+\end{enumerate}
+
+\section{Control de Contaminaci\'on y Consideraciones de Validez}
+
+\begin{itemize}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{Restricci\'on t\'ecnica de acceso:} el ingreso al AVA se autentic\'o exclusivamente mediante el lanzamiento \textbf{LTI 1.1} desde Moodle-UIS, restringiendo el enlace de acceso a los estudiantes asignados al grupo experimental y vinculando cada contenedor Docker al \texttt{user\_id} institucional.
+  \item \textbf{Compromiso en consentimiento:} los participantes aceptaron las condiciones de uso individual de los recursos y pruebas del estudio.
+  \item \textbf{Transparencia en el informe final:} cualquier diferencia residual inherente a un entorno educativo real (asistencia, dedicaci\'on aut\'onoma o tama\~no de muestra $n = 13$ vs.\ $n = 8$) se controla estad\'isticamente mediante pruebas no param\'etricas (Mann--Whitney, Wilcoxon), ganancia normalizada de Hake ($g$) y discusi\'on expl\'icita en el cap\'itulo de resultados y amenazas a la validez del libro de grado.
+\end{itemize}
+
+\section{Constancia y Visto Bueno (V.$^\circ$B.$^\circ$)}
+
+\begin{tcolorbox}[colback=azulclaro!40!white, colframe=azulinsumo, boxrule=0.6pt, arc=1.5mm, left=3mm, right=3mm, top=2mm, bottom=2mm]
+{\small Se deja constancia de que la operaci\'on docente de la cohorte \texttt{2026-2} del curso \texttt{41333 -- Algoritmos y Programaci\'on} se ajust\'o a los lineamientos comunes descritos en esta gu\'ia para el estudio evaluativo del proyecto \texttt{pg1435}.}
+\end{tcolorbox}
+
+\vspace{1.2cm}
+\noindent
+\begin{tabularx}{\textwidth}{Y C{0.8cm} Y}
+\cline{1-1}\cline{3-3}
+\centering\small\textbf{V.$^\circ$B.$^\circ$ Director del Proyecto / Docente}\newline
+{\footnotesize Jheyston Omar Serrano Luna, MSc -- EISI, UIS} & &
+\centering\small\textbf{Autores del Proyecto (\texttt{pg1435})}\newline
+{\footnotesize Diego A.\ L\'opez C.\ (2200162) \textbar{} Bryan A.\ Silva V.\ (2221102)}
+\end{tabularx}
+
+\end{document}
