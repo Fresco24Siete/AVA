@@ -179,3 +179,4 @@ Detalles en [notebook/cuadernillos/README.md](notebook/cuadernillos/README.md).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — servicios, redes, LTI y cuadernillos
 - [docs/API.md](docs/API.md) — endpoints del backend y esquema de la base
 - [docs/TELEMETRIA.md](docs/TELEMETRIA.md) — el pipeline completo, de la celda a la tabla
+- [docs/diseno_ingenieria/](docs/diseno_ingenieria/README.md) — diseño de software: Informe F1, SRS (RF/RNF/RC), historias de usuario, matriz de trazabilidad, C4/UML, selección tecnológica, manual de despliegue y catálogo de cuadernillos
