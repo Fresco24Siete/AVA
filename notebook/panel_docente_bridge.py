@@ -58,8 +58,8 @@ API = (os.environ.get("METRICS_API_BASE")
 TOKEN_DOCENTE = (os.environ.get("METRICS_DOCENTE_TOKEN")
                  or os.environ.get("METRICS_API_TOKEN", ""))
 
-AZUL, TINTA, GRIS, BORDE = "#2a78d6", "#10294d", "#52514e", "#dfe3e8"
-VERDE, AMBAR, ROJO = "#0f8a4a", "#b57200", "#c8392b"
+AZUL, TINTA, GRIS, BORDE = "#1e40af", "#0f172a", "#526071", "#dde3ea"
+VERDE, AMBAR, ROJO = "#15803d", "#b45309", "#dc2626"
 
 
 # --- Lecturas de disco -------------------------------------------------------
@@ -394,6 +394,41 @@ def _siguiente_paso(generada, publicada, ent, sin_recoger, trabajando, entregado
     return "Esperando que empiecen"
 
 
+# --- Iconografía SVG consistente (1.75px stroke, sin emojis) -----------------
+
+_ICONS = {
+    "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    "book": '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/><path d="M8 11h8"/>',
+    "activity": '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+    "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    "alert": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "check": '<path d="M20 6 9 17l-5-5"/>',
+    "check-circle": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    "clock": '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+    "search": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    "external": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+    "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+    "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    "circle-dashed": '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+    "terminal": '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+    "camera": '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    "star-full": '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>',
+    "star-empty": '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+}
+
+
+def _ico(nombre, size=15, cls=""):
+    trazo = _ICONS.get(nombre, "")
+    clase = f' class="ico {cls}"' if cls else ' class="ico"'
+    return (f'<svg{clase} width="{size}" height="{size}" viewBox="0 0 24 24" '
+            f'fill="none" stroke="currentColor" stroke-width="1.75" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'{trazo}</svg>')
+
+
 # --- Presentación ------------------------------------------------------------
 
 def _titulo(codigo):
@@ -407,20 +442,20 @@ def _nombre(codigo):
     """Título legible + el identificador real debajo."""
     bonito = _titulo(codigo)
     if bonito == codigo:
-        return f'<b>{html.escape(codigo)}</b>'
-    return (f'<b>{html.escape(bonito)}</b>'
-            f'<div class="mono tenue">{html.escape(codigo)}</div>')
+        return f'<b class="titulo-cod">{html.escape(codigo)}</b>'
+    return (f'<b class="titulo-cod">{html.escape(bonito)}</b>'
+            f'<div class="mono tenue chico">{html.escape(codigo)}</div>')
 
 
 def _persona(sid, nombres, raiz, con_enlace=True):
     """Nombre del estudiante (o su id si no se conoce), enlazado a su ficha."""
     nombre = (nombres or {}).get(sid, "")
-    texto = html.escape(nombre) if nombre else f'<span class="mono">{html.escape(sid)}</span>'
+    texto = f'<span class="persona-nom">{html.escape(nombre)}</span>' if nombre else f'<span class="mono">{html.escape(sid)}</span>'
     if nombre:
-        texto += f'<div class="mono tenue">{html.escape(sid)}</div>'
+        texto += f'<div class="mono tenue chico">{html.escape(sid)}</div>'
     if not con_enlace:
         return texto
-    return f'<a class="persona" href="{raiz}/panel-docente/estudiante/{urllib.parse.quote(sid, safe="")}">{texto}</a>'
+    return f'<a class="persona" href="{html.escape(raiz, quote=True)}/panel-docente/estudiante/{urllib.parse.quote(sid, safe="")}">{texto}</a>'
 
 
 def _tamano(b):
@@ -510,11 +545,11 @@ def _chip_nivel(comp, fila):
 
 
 def _leyenda_niveles():
-    return ('<div class="leyenda">'
-            '<span><i class="cuadro" style="background:var(--success)"></i>N3 lo resuelve con soltura</span>'
-            '<span><i class="cuadro" style="background:var(--warning)"></i>N2 lo resuelve, pero le cuesta</span>'
-            '<span><i class="cuadro" style="background:var(--danger)"></i>N1 no le sale todavía</span>'
-            '<span><i class="cuadro" style="background:#cbd5e1"></i>sin evidencia (menos de 3 ejercicios intentados)</span>'
+    return ('<div class="leyenda" aria-label="Leyenda de niveles de competencia">'
+            '<span><i class="cuadro" style="background:var(--success)"></i><b>N3</b> lo resuelve con soltura</span>'
+            '<span><i class="cuadro" style="background:var(--warning)"></i><b>N2</b> lo resuelve, pero le cuesta</span>'
+            '<span><i class="cuadro" style="background:var(--danger)"></i><b>N1</b> no le sale todavía</span>'
+            '<span><i class="cuadro" style="background:#cbd5e1"></i><b>Sin evidencia</b> (&lt; 3 ejercicios intentados)</span>'
             '</div>')
 
 
@@ -542,8 +577,8 @@ def _grafico_niveles(datos, estudiantes):
     if not comps or not ids:
         return ""
     total = len(ids)
-    ancho, x0, x1, alto_fila, arriba = 680, 118, 556, 34, 10
-    alto = arriba + alto_fila * len(comps) + 6
+    ancho, x0, x1, alto_fila, arriba = 700, 120, 566, 38, 8
+    alto = arriba + alto_fila * len(comps) + 8
     partes = [f'<svg viewBox="0 0 {ancho} {alto}" class="grafico" role="img" '
               f'aria-label="Distribución de niveles por competencia">']
     for i, comp in enumerate(comps):
@@ -556,7 +591,10 @@ def _grafico_niveles(datos, estudiantes):
         y = arriba + i * alto_fila
         partes.append(_svg_texto(0, y + 20, _codigo(comp), font_size=13, font_weight=700,
                                  fill="var(--text-main)"))
-        partes.append(_svg_texto(0, y + 32, cid, font_size=10, fill="var(--text-subtle)"))
+        partes.append(_svg_texto(0, y + 33, cid, font_size=10.5, fill="var(--text-muted)",
+                                 font_family="var(--font-mono)"))
+        partes.append(f'<rect x="{x0}" y="{y + 6}" width="{x1 - x0}" height="24" '
+                      f'fill="var(--surface-2)" rx="5"/>')
         x = x0
         for nivel in (3, 2, 1, None):
             n = cuenta[nivel]
@@ -564,25 +602,26 @@ def _grafico_niveles(datos, estudiantes):
                 continue
             w = (x1 - x0) * n / total
             titulo = f"{_codigo(comp)}: {n} de {total} · {NIVEL_TEXTO[nivel]}"
-            partes.append(f'<rect x="{x:.1f}" y="{y + 6}" width="{w:.1f}" height="22" '
-                          f'fill="{NIVEL_COLOR[nivel]}" rx="3"><title>{html.escape(titulo)}</title></rect>')
+            partes.append(f'<rect x="{x:.1f}" y="{y + 6}" width="{w:.1f}" height="24" '
+                          f'fill="{NIVEL_COLOR[nivel]}" rx="4"><title>{html.escape(titulo)}</title></rect>')
             if w >= 26:
                 etiqueta = f"{n}" if nivel is None else f"N{nivel} · {n}"
                 if w < 54:
                     etiqueta = str(n)
-                partes.append(_svg_texto(x + w / 2, y + 21, etiqueta, font_size=11.5,
+                partes.append(_svg_texto(x + w / 2, y + 22, etiqueta, font_size=11.5,
                                          font_weight=600, text_anchor="middle",
-                                         fill="#fff" if nivel else "var(--text-muted)"))
+                                         fill="#ffffff" if nivel else "var(--text-secondary)"))
             x += w
         con_nivel = cuenta[3] + cuenta[2] + cuenta[1]
-        partes.append(_svg_texto(x1 + 8, y + 21, f"{con_nivel}/{total} con nivel", font_size=11,
-                                 fill="var(--text-muted)", text_anchor="start"))
+        partes.append(_svg_texto(x1 + 10, y + 22, f"{con_nivel}/{total} con nivel", font_size=11.5,
+                                 font_weight=600, fill="var(--text-muted)", text_anchor="start"))
     partes.append("</svg>")
     return ('<div class="caja grafico-caja">'
-            '<div class="grafico-titulo">Cuántos estudiantes hay en cada nivel</div>'
+            '<div class="grafico-head"><div class="grafico-titulo">Distribución de niveles en el grupo</div>'
+            f'<span class="tenue chico">{total} estudiantes en total</span></div>'
             f'{_leyenda_niveles()}{"".join(partes)}'
-            '<p class="sub2 chico" style="margin:8px 0 0">Cada barra es el grupo entero '
-            f'({total} estudiantes). A la derecha, cuántos tienen ya un nivel medido.</p></div>')
+            '<p class="grafico-pie">Cada barra representa al grupo completo. '
+            'A la derecha se indica cuántos estudiantes cuentan con evidencia suficiente (3 o más ejercicios intentados).</p></div>')
 
 
 def _grafico_dificultad(items):
@@ -596,8 +635,8 @@ def _grafico_dificultad(items):
     if not items:
         return ""
     mayor = max(e.get("alumnos_que_lo_intentaron", 0) for e in items) or 1
-    ancho, x0, x1, alto_fila, arriba = 680, 200, 540, 26, 6
-    alto = arriba + alto_fila * len(items) + 4
+    ancho, x0, x1, alto_fila, arriba = 700, 206, 540, 28, 6
+    alto = arriba + alto_fila * len(items) + 6
     partes = [f'<svg viewBox="0 0 {ancho} {alto}" class="grafico" role="img" '
               f'aria-label="Resueltos y atascados por ejercicio">']
     for i, e in enumerate(items):
@@ -607,29 +646,32 @@ def _grafico_dificultad(items):
         y = arriba + i * alto_fila
         nombre = e.get("exercise_id", "")
         if e.get("orden"):
-            nombre += f'  (celda {e["orden"]})'
-        partes.append(_svg_texto(x0 - 8, y + 17, nombre, font_size=12, text_anchor="end",
-                                 fill="var(--text-main)", font_family="ui-monospace, Menlo, monospace"))
+            nombre += f' (c.{e["orden"]})'
+        partes.append(_svg_texto(x0 - 10, y + 18, nombre, font_size=12, text_anchor="end",
+                                 fill="var(--text-main)", font_family="var(--font-mono)"))
+        partes.append(f'<rect x="{x0}" y="{y + 6}" width="{x1 - x0}" height="16" rx="4" '
+                      f'fill="var(--surface-2)"/>')
         largo = (x1 - x0) * intentaron / mayor
         w_ok = largo * resolvieron / intentaron if intentaron else 0
         w_mal = largo - w_ok
         if w_ok > 0:
-            partes.append(f'<rect x="{x0}" y="{y + 5}" width="{w_ok:.1f}" height="16" rx="3" '
+            partes.append(f'<rect x="{x0}" y="{y + 6}" width="{w_ok:.1f}" height="16" rx="4" '
                           f'fill="var(--success)"><title>{html.escape(nombre)}: {resolvieron} lo resolvieron</title></rect>')
         if w_mal > 0:
-            partes.append(f'<rect x="{x0 + w_ok:.1f}" y="{y + 5}" width="{w_mal:.1f}" height="16" rx="3" '
+            partes.append(f'<rect x="{x0 + w_ok:.1f}" y="{y + 6}" width="{w_mal:.1f}" height="16" rx="4" '
                           f'fill="var(--danger)"><title>{html.escape(nombre)}: {atascados} atascados</title></rect>')
         texto = f"{resolvieron} de {intentaron}"
         if atascados:
             texto += f" · {atascados} atascado{'' if atascados == 1 else 's'}"
-        partes.append(_svg_texto(x0 + largo + 8, y + 17, texto, font_size="11.5",
-                                 fill="var(--danger)" if atascados else "var(--text-muted)"))
+        partes.append(_svg_texto(x0 + largo + 10, y + 18, texto, font_size="11.5",
+                                 font_weight=600 if atascados else 500,
+                                 fill="var(--danger-ink)" if atascados else "var(--text-muted)"))
     partes.append("</svg>")
-    return ('<div class="grafico-caja grafico-en-grupo">'
+    return ('<div class="grafico-en-grupo">'
             '<div class="leyenda">'
-            '<span><i class="cuadro" style="background:var(--success)"></i>lo resolvieron</span>'
-            '<span><i class="cuadro" style="background:var(--danger)"></i>atascados (escribieron algo y no les pasa)</span>'
-            '<span class="tenue">· el largo de la barra es cuántos lo intentaron</span></div>'
+            '<span><i class="cuadro" style="background:var(--success)"></i>Lo resolvieron</span>'
+            '<span><i class="cuadro" style="background:var(--danger)"></i>Atascados (escribieron respuesta y no pasa)</span>'
+            '<span class="tenue">El ancho total muestra cuántos lo intentaron</span></div>'
             + "".join(partes) + "</div>")
 
 
@@ -652,10 +694,9 @@ def _grafico_actividad(datos):
         fila = por_dia.get(d.isoformat(), {})
         serie.append((d, fila.get("intentos_reales", 0), fila.get("alumnos", 0)))
         d += timedelta(days=1)
-    ancho, alto = 680, 190
-    izq, der, arriba, abajo = 40, 14, 14, 30
+    ancho, alto = 700, 196
+    izq, der, arriba, abajo = 42, 16, 14, 30
     mayor = max(v for _, v, _ in serie) or 1
-    # Un techo redondo para el eje: 140 -> 150, 23 -> 25.
     paso = 10 ** max(0, len(str(mayor)) - 1)
     techo = ((mayor + paso - 1) // paso) * paso or 1
     w = ancho - izq - der
@@ -673,35 +714,36 @@ def _grafico_actividad(datos):
         v = techo * k / 4
         y = py(v)
         partes.append(f'<line x1="{izq}" y1="{y:.1f}" x2="{ancho - der}" y2="{y:.1f}" '
-                      f'stroke="var(--border)" stroke-width="1"/>')
-        partes.append(_svg_texto(izq - 6, y + 4, f"{v:g}", font_size=10.5, text_anchor="end",
-                                 fill="var(--text-subtle)"))
+                      f'stroke="var(--border-light)" stroke-width="1"/>')
+        partes.append(_svg_texto(izq - 8, y + 4, f"{v:g}", font_size=10.5, text_anchor="end",
+                                 fill="var(--text-muted)"))
     puntos = [(px(i), py(v)) for i, (_, v, _) in enumerate(serie)]
     linea = " ".join(f"{x:.1f},{y:.1f}" for x, y in puntos)
     partes.append(f'<polygon points="{izq},{py(0):.1f} {linea} {puntos[-1][0]:.1f},{py(0):.1f}" '
-                  f'fill="var(--primary)" opacity="0.12"/>')
+                  f'fill="var(--primary)" opacity="0.10"/>')
     partes.append(f'<polyline points="{linea}" fill="none" stroke="var(--primary)" '
-                  f'stroke-width="2" stroke-linejoin="round"/>')
+                  f'stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>')
     cada = max(1, (len(serie) + 7) // 8)
     for i, (dia, v, alumnos) in enumerate(serie):
         x, y = puntos[i]
         if v:
-            partes.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="var(--primary)">'
+            partes.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="var(--surface)" '
+                          f'stroke="var(--primary)" stroke-width="2">'
                           f'<title>{dia.strftime("%d/%m")}: {v} intentos reales de {alumnos} '
                           f'estudiante{"" if alumnos == 1 else "s"}</title></circle>')
         if i % cada == 0 or i == len(serie) - 1:
             partes.append(_svg_texto(x, alto - 10, dia.strftime("%d/%m"), font_size=10.5,
-                                     text_anchor="middle", fill="var(--text-subtle)"))
+                                     text_anchor="middle", fill="var(--text-muted)"))
     partes.append("</svg>")
     total = sum(v for _, v, _ in serie)
     pico = max(serie, key=lambda t: t[1])
     return ('<div class="caja grafico-caja">'
-            '<div class="grafico-titulo">Intentos reales por día</div>'
+            '<div class="grafico-head"><div class="grafico-titulo">Intentos reales por día</div>'
+            f'<span class="tenue chico">{total} intentos · pico {pico[1]} ({pico[0].strftime("%d/%m")})</span></div>'
             + "".join(partes) +
-            f'<p class="sub2 chico" style="margin:8px 0 0">{total} intentos reales entre el '
-            f'{inicio.strftime("%d/%m")} y el {fin.strftime("%d/%m")}. El día de más trabajo fue el '
-            f'{pico[0].strftime("%d/%m")} ({pico[1]} intentos de {pico[2]} '
-            f'estudiante{"" if pico[2] == 1 else "s"}). Pasa el ratón por un punto para ver el día.</p></div>')
+            f'<p class="grafico-pie">Entre el {inicio.strftime("%d/%m")} y el {fin.strftime("%d/%m")}. '
+            f'El día de mayor actividad fue el {pico[0].strftime("%d/%m")} ({pico[1]} intentos de {pico[2]} '
+            f'estudiante{"" if pico[2] == 1 else "s"}). Pasa el cursor sobre un punto para ver el detalle.</p></div>')
 
 
 def _iniciales(nombre, sid):
@@ -716,13 +758,13 @@ def _iniciales(nombre, sid):
 
 def _avatar_color(sid):
     paleta = [
-        ("#eff6ff", "#1d4ed8"),  # Azul
-        ("#fdf2f8", "#be185d"),  # Rosa
-        ("#eef2ff", "#4338ca"),  # Índigo
-        ("#f0fdf4", "#15803d"),  # Verde
-        ("#fffbeb", "#b45309"),  # Ámbar
-        ("#faf5ff", "#7e22ce"),  # Morado
-        ("#f0fdfa", "#0f766e"),  # Teal
+        ("#e8effd", "#1e40af"),  # Cobalto
+        ("#fce7f3", "#9d174d"),  # Frambuesa
+        ("#e0e7ff", "#3730a3"),  # Índigo
+        ("#dcfce7", "#166534"),  # Esmeralda
+        ("#fef3c7", "#92400e"),  # Ámbar
+        ("#f3e8ff", "#6b21a8"),  # Violeta
+        ("#ccfbf1", "#115e59"),  # Petróleo
     ]
     idx = sum(ord(c) for c in (sid or "x")) % len(paleta)
     return paleta[idx]
@@ -732,28 +774,29 @@ def _seccion_estudiantes(datos, historial, notas, raiz):
     lista = [e for e in (datos or {}).get("estudiantes", []) if e.get("rol") != "instructor"]
     docentes = [e for e in (datos or {}).get("estudiantes", []) if e.get("rol") == "instructor"]
     if datos is None:
-        return ('<div class="caja vacia">El listado sale del backend, que no '
-                'respondió.</div>')
+        return ('<div class="caja vacia">El listado de estudiantes proviene de la analítica, '
+                'que en este momento no respondió.</div>')
     if not lista:
-        return ('<div class="caja vacia">Todavía no ha entrado ningún estudiante. '
-                'Aparecen aquí en cuanto entran desde Moodle, con su nombre.</div>')
+        return ('<div class="caja vacia">Todavía no ha ingresado ningún estudiante. '
+                'Aparecerán aquí automáticamente en cuanto entren desde Moodle con su nombre.</div>')
 
     entregadas = {}
     for tarea, h in (historial or {}).items():
         for sid in h.get("entregado", {}):
             entregadas[sid] = entregadas.get(sid, 0) + 1
 
-    # El nivel por competencia de cada persona viene en el mismo payload
-    # (competencias_por_estudiante): una consulta para todo el grupo, no una
-    # petición por fila.
     comps_alcance = _competencias_en_alcance(datos)
     niveles = _niveles_por_estudiante(datos)
     hay_niveles = "competencias_por_estudiante" in (datos or {})
-    # Con el backend viejo (sin la clave) todas las filas llevan data-nivel=0 y el
-    # filtro «Aún sin nivel» enseñaría a todo el mundo: no se emite en ese caso.
+    n_atascados_est = sum(1 for e in lista if e.get("ejercicios_atascados", 0) > 0)
+    n_sin_act = sum(1 for e in lista if not (_epoch_iso(e.get("ultimo_intento")) or _epoch_iso(e.get("ultimo_ingreso"))))
+    n_al_dia = sum(1 for e in lista if e.get("ejercicios_atascados", 0) == 0 and (_epoch_iso(e.get("ultimo_intento")) or _epoch_iso(e.get("ultimo_ingreso"))))
+    n_sin_nivel = sum(1 for e in lista if max((f.get("nivel") or 0 for f in niveles.get(e["student_id"], {}).values()), default=0) == 0)
+
     boton_sin_nivel = (
-        '<button type="button" class="f-pill" data-filtro="sin_nivel" '
-        'onclick="setFiltroEstudiantes(\'sin_nivel\', this)">◌ Aún sin nivel</button>'
+        f'<button type="button" class="f-pill" data-filtro="sin_nivel" aria-pressed="false" '
+        f'onclick="setFiltroEstudiantes(\'sin_nivel\', this)">{_ico("circle-dashed", 13)} '
+        f'<span>Sin nivel</span> <span class="f-count">{n_sin_nivel}</span></button>'
     ) if hay_niveles else ""
 
     filas = ""
@@ -767,25 +810,25 @@ def _seccion_estudiantes(datos, historial, notas, raiz):
         ultimo = max(ultimo_intento, ultimo_ingreso)
 
         if e.get("ultimo_cuadernillo"):
-            donde = (f'<span class="badge-cuad">{html.escape(_titulo(e["ultimo_cuadernillo"]))}</span> '
-                     f'<span class="tenue chico">{_hace(ultimo_intento)}</span>')
+            donde = (f'<span class="badge-cuad">{html.escape(_titulo(e["ultimo_cuadernillo"]))}</span>'
+                     f'<div class="tenue chico">{_hace(ultimo_intento)}</div>')
         elif ultimo_ingreso:
-            donde = '<span class="tenue chico">entró, aún sin intentos</span>'
+            donde = '<span class="tenue chico">Entró, sin intentos</span>'
         else:
-            donde = '<span class="tenue chico">nunca ha entrado</span>'
+            donde = '<span class="tenue chico">Sin ingresos</span>'
 
         atascados = e.get("ejercicios_atascados", 0)
-        badge_atascados = (f'<span class="pill pill-danger"><b>{atascados}</b> atascados</span>'
+        badge_atascados = (f'<span class="pill pill-danger">{_ico("alert", 12)} <b>{atascados}</b></span>'
                            if atascados else '<span class="tenue">—</span>')
 
         bg_col, text_col = _avatar_color(sid)
         inics = _iniciales(nombre, sid)
-        avatar = (f'<div class="avatar" style="background:{bg_col};color:{text_col}">'
+        avatar = (f'<div class="avatar" style="background:{bg_col};color:{text_col}" aria-hidden="true">'
                   f'{html.escape(inics)}</div>')
 
         notas_alumno = [f"{ob:g}/{mx:g}" for (a, t), (ob, mx) in sorted(notas.items()) if a == sid]
-        chips_notas = (f'<span class="badge-nota">{html.escape(" · ".join(notas_alumno))}</span>'
-                       if notas_alumno else '<span class="tenue chico">sin notas</span>')
+        chips_notas = (f'<div class="notas-linea"><span class="badge-nota">{html.escape(" · ".join(notas_alumno))}</span></div>'
+                       if notas_alumno else '<div class="tenue chico">sin notas</div>')
 
         n_entregas = entregadas.get(sid, 0)
         entregas_badge = (f'<span class="badge-entregas">{n_entregas} entr.</span>'
@@ -806,17 +849,20 @@ def _seccion_estudiantes(datos, historial, notas, raiz):
         <tr class="fila-estudiante" id="fila-{safe_id}"
             data-sid="{html.escape(sid)}"
             data-safeid="{safe_id}"
+            data-nombre-real="{html.escape(nombre)}"
             data-nombre="{html.escape(nombre.lower())}"
             data-email="{html.escape(email.lower())}"
             data-atascados="{atascados}"
+            data-resueltos="{resueltos_val}"
             data-entregas="{n_entregas}"
+            data-ultimo="{int(ultimo)}"
             data-ingreso="{1 if ultimo else 0}"
             data-nivel="{mejor_nivel}"
-            onclick="toggleFilaEstudiante('{html.escape(sid)}', '{safe_id}', '{html.escape(nombre)}', event)">
+            onclick="toggleDesdeFila(this, event)">
           <td>
             <div class="estudiante-meta">
               {avatar}
-              <div>
+              <div class="estudiante-texto">
                 <div class="estudiante-nombre">{html.escape(nombre)}</div>
                 <div class="estudiante-sub">{html.escape(email or sid)}</div>
               </div>
@@ -825,19 +871,19 @@ def _seccion_estudiantes(datos, historial, notas, raiz):
           <td><div class="tiempo-rel">{_hace(ultimo)}</div></td>
           <td>{donde}</td>
           <td class="celda-chips">{chips}</td>
-          <td class="num"><span class="badge-resueltos"><b>{resueltos_val}</b> ej.</span></td>
+          <td class="num"><span class="badge-resueltos"><b>{resueltos_val}</b></span></td>
           <td class="num">{badge_atascados}</td>
-          <td class="num">{entregas_badge} {chips_notas}</td>
+          <td class="num">{entregas_badge}{chips_notas}</td>
           <td class="col-accion">
             <button type="button" class="btn-desplegar" id="btn-toggle-{safe_id}"
-              onclick="toggleFilaEstudiante('{html.escape(sid)}', '{safe_id}', '{html.escape(nombre)}', event)">
-              <span>Ver detalle</span> <span class="arrow" id="arrow-{safe_id}">▾</span>
+              aria-expanded="false" aria-controls="det-row-{safe_id}"
+              onclick="toggleDesdeFila(this.closest('tr'), event)">
+              <span>Detalle</span> {_ico("chevron-down", 14, "arrow")}
             </button>
           </td>
         </tr>
-        <tr class="fila-detalle" id="det-row-{safe_id}" style="display:none">
-          <td colspan="8" class="celda-detalle" id="det-box-{safe_id}">
-          </td>
+        <tr class="fila-detalle" id="det-row-{safe_id}" hidden>
+          <td colspan="8" class="celda-detalle" id="det-box-{safe_id}"></td>
         </tr>"""
 
     pie = ""
@@ -848,16 +894,41 @@ def _seccion_estudiantes(datos, historial, notas, raiz):
 
     barra_herramientas = f"""
     <div class="toolbar-estudiantes">
-      <div class="search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="filtro-busqueda-est" placeholder="Buscar por nombre, correo o ID..." oninput="filtrarEstudiantes()">
+      <div class="toolbar-top">
+        <div class="search-box">
+          <span class="search-icon">{_ico("search", 15)}</span>
+          <label for="filtro-busqueda-est" class="sr-only">Buscar estudiante</label>
+          <input type="text" id="filtro-busqueda-est" placeholder="Buscar por nombre, correo o código…" oninput="filtrarEstudiantes()" autocomplete="off">
+          <button type="button" id="btn-limpiar-busqueda" class="search-clear" aria-label="Limpiar búsqueda" onclick="limpiarBusquedaEstudiantes()" hidden>{_ico("x", 13)}</button>
+        </div>
+        <div class="toolbar-right">
+          <label class="sort-control" for="orden-estudiantes">
+            <span class="sort-label">Ordenar:</span>
+            <select id="orden-estudiantes" onchange="ordenarEstudiantes(this.value)">
+              <option value="default">Orden original</option>
+              <option value="atascados">Más atascados primero</option>
+              <option value="actividad">Actividad más reciente</option>
+              <option value="resueltos">Más ejercicios resueltos</option>
+              <option value="nombre">Nombre (A–Z)</option>
+            </select>
+          </label>
+          <span class="contador-visibles" id="contador-visibles-est" aria-live="polite">{len(lista)} de {len(lista)}</span>
+        </div>
       </div>
-      <div class="filter-pills" id="filtro-pills-est">
-        <button type="button" class="f-pill active" data-filtro="todos" onclick="setFiltroEstudiantes('todos', this)">Todos ({len(lista)})</button>
-        <button type="button" class="f-pill" data-filtro="atascados" onclick="setFiltroEstudiantes('atascados', this)">⚠️ Con atascados ({sum(1 for e in lista if e.get("ejercicios_atascados", 0) > 0)})</button>
-        <button type="button" class="f-pill" data-filtro="al_dia" onclick="setFiltroEstudiantes('al_dia', this)">✅ Al día</button>
-        <button type="button" class="f-pill" data-filtro="sin_actividad" onclick="setFiltroEstudiantes('sin_actividad', this)">⏳ Sin actividad</button>
-{boton_sin_nivel}
+      <div class="filter-pills" id="filtro-pills-est" role="group" aria-label="Filtrar estudiantes por estado">
+        <button type="button" class="f-pill active" data-filtro="todos" aria-pressed="true" onclick="setFiltroEstudiantes('todos', this)">
+          <span>Todos</span> <span class="f-count">{len(lista)}</span>
+        </button>
+        <button type="button" class="f-pill f-pill-danger" data-filtro="atascados" aria-pressed="false" onclick="setFiltroEstudiantes('atascados', this)">
+          {_ico("alert", 13)} <span>Con atascados</span> <span class="f-count">{n_atascados_est}</span>
+        </button>
+        <button type="button" class="f-pill" data-filtro="al_dia" aria-pressed="false" onclick="setFiltroEstudiantes('al_dia', this)">
+          {_ico("check-circle", 13)} <span>Al día</span> <span class="f-count">{n_al_dia}</span>
+        </button>
+        <button type="button" class="f-pill" data-filtro="sin_actividad" aria-pressed="false" onclick="setFiltroEstudiantes('sin_actividad', this)">
+          {_ico("clock", 13)} <span>Sin actividad</span> <span class="f-count">{n_sin_act}</span>
+        </button>
+        {boton_sin_nivel}
       </div>
     </div>
     """
@@ -878,16 +949,17 @@ def _seccion_estudiantes(datos, historial, notas, raiz):
               <th class="num">Resueltos</th>
               <th class="num">Atascados</th>
               <th class="num">Entregas / Notas</th>
-              <th class="col-accion">Detalle</th>
+              <th class="col-accion">Acción</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="tbody-estudiantes">
             {filas}
           </tbody>
         </table>
       </div>
-      <div id="no-coincidencias-est" class="vacia" style="display:none; text-align:center; padding: 24px;">
-        No se encontraron estudiantes que coincidan con la búsqueda.
+      <div id="no-coincidencias-est" class="vacia vacia-busqueda" hidden>
+        <p style="margin:0 0 10px">Ningún estudiante coincide con el filtro actual.</p>
+        <button type="button" class="btn-sec" onclick="resetFiltrosEstudiantes()">Restablecer filtros</button>
       </div>
     </div>
     {pie}
@@ -942,11 +1014,15 @@ def _desplegables(grupos, activo, cabecera, cuerpo_de, resumen_de, antes_de=None
         encima = antes_de(items) if antes_de else ""
         bloques += (
             f'<details class="grupo"{abierto}>'
-            f'<summary><span class="gtit">{html.escape(_titulo(codigo))}</span>'
+            f'<summary>'
+            f'<span class="grupo-chev">{_ico("chevron-right", 14)}</span>'
+            f'<span class="gtit">{html.escape(_titulo(codigo))}</span>'
             f'<span class="mono tenue gcod">{html.escape(codigo)}</span>{marca}'
-            f'<span class="gres">{resumen_de(items)}</span></summary>'
+            f'<span class="gres">{resumen_de(items)}</span>'
+            f'</summary>'
             f'{encima}'
-            f'<div class="gtabla"><table>{cabecera}{cuerpo_de(items)}</table></div>'
+            f'<div class="gtabla"><table class="tabla-minimalista">'
+            f'<thead>{cabecera}</thead><tbody>{cuerpo_de(items)}</tbody></table></div>'
             f'</details>')
     return f'<div class="caja grupos">{bloques}</div>'
 
@@ -954,25 +1030,25 @@ def _desplegables(grupos, activo, cabecera, cuerpo_de, resumen_de, antes_de=None
 def _seccion_entregas(entregas, notas, nombres, raiz, activo=""):
     if not entregas:
         return ('<div class="caja vacia">Todavía no has recogido ninguna entrega. '
-                'Las que los alumnos manden aparecen en «Sin recoger» abajo; '
-                'Collect en formgrader las trae aquí.</div>')
+                'Las que los alumnos envíen aparecen en «Sin recoger» arriba; '
+                'al pulsar Collect en formgrader llegarán aquí.</div>')
 
     def cuerpo(items):
         filas = ""
         for e in items:
             calificada, reentregada = e["calificada"]
             if reentregada:
-                estado = '<span class="mal">Recogida de nuevo después de calificar</span>'
+                estado = '<span class="pill pill-danger">Recogida de nuevo tras calificar</span>'
             elif calificada:
                 nota = notas.get((e["alumno"], e["tarea"]))
-                estado = (f'<span class="bien">Calificado</span> '
-                          f'<span class="tenue">{nota[0]:g} / {nota[1]:g}</span>'
-                          if nota else '<span class="bien">Calificado</span>')
+                estado = (f'<span class="pill pill-success">Calificado</span> '
+                          f'<span class="badge-nota">{nota[0]:g} / {nota[1]:g}</span>'
+                          if nota else '<span class="pill pill-success">Calificado</span>')
             else:
-                estado = '<span class="pend">Sin calificar</span>'
+                estado = '<span class="pill pill-warning">Aún sin calificar</span>'
             filas += (
                 f'<tr><td>{_persona(e["alumno"], nombres, raiz)}</td>'
-                f'<td>{_hace(e["cuando"])}'
+                f'<td><div class="tiempo-rel">{_hace(e["cuando"])}</div>'
                 f'<div class="tenue chico">{_fecha_corta(e["cuando"])}</div></td>'
                 f'<td class="num">{_tamano(e["bytes"])}</td>'
                 f'<td>{estado}</td></tr>')
@@ -1007,8 +1083,14 @@ def _seccion_ciclo(filas, hay_historial):
         elif f["abre"]:
             ventana = f'abre {html.escape(str(f["abre"])[:16])}'
         puntos = f'{f["puntos"]:g}' if f["puntos"] else '<span class="tenue">—</span>'
+        sig_txt = f["siguiente"]
+        sig_cls = "badge-siguiente"
+        if sig_txt.startswith("Al día"):
+            sig_cls += " sig-ok"
+        elif sig_txt.startswith(("Recoger", "Calificar", "Subir")):
+            sig_cls += " sig-accion"
         cuerpo += (
-            f'<tr><td>{_nombre(f["tarea"])} {marca}</td>'
+            f'<tr><td><div class="cuad-celda">{_nombre(f["tarea"])} {marca}</div></td>'
             f'<td>{_paso(f["generada"])}</td>'
             f'<td>{_paso(f["publicada"])}<div class="tenue chico">{ventana}</div></td>'
             f'<td class="num">{puntos}</td>'
@@ -1018,9 +1100,9 @@ def _seccion_ciclo(filas, hay_historial):
             f'<td class="num">{_pendientes(f["sin_recoger"])}</td>'
             f'<td class="num">{_n(f["recogidas"])}</td>'
             f'<td class="num">{_n(f["calificadas"])}</td>'
-            f'<td class="sig"><span class="badge-siguiente">{html.escape(f["siguiente"])}</span></td></tr>')
+            f'<td class="sig"><span class="{sig_cls}">{html.escape(sig_txt)}</span></td></tr>')
     nota = ("" if hay_historial else
-            '<p class="sub2 chico" style="margin-top:10px">El servicio de intercambio no respondió: las '
+            '<p class="sub2 chico" style="margin-top:8px">El servicio de intercambio no respondió: las '
             'columnas «Lo trajeron» y «Entregaron» no están disponibles.</p>')
     return (f'<div class="caja table-responsive"><table class="tabla-minimalista">'
             '<thead><tr><th>Cuadernillo</th><th>Generada</th><th>Publicada</th>'
@@ -1030,7 +1112,7 @@ def _seccion_ciclo(filas, hay_historial):
             '<th class="num" title="Alumnos que pulsaron Entregar">Entregaron</th>'
             '<th class="num" title="Entregas que Collect aún no trajo">Sin recoger</th>'
             '<th class="num">Recogidas</th><th class="num">Calificadas</th>'
-            '<th>Te toca</th></tr></thead><tbody>'
+            '<th>Siguiente paso</th></tr></thead><tbody>'
             f'{cuerpo}</tbody></table></div>{nota}')
 
 
@@ -1062,8 +1144,6 @@ FRENOS_TEXTO = {
     "tiempo": "No les alcanzó el tiempo",
     "nada": "Les fluyó",
 }
-# Qué hacer con cada freno. Es la razón de que la lista sea cerrada: cada
-# respuesta apunta a una acción distinta sobre el cuadernillo siguiente.
 FRENOS_ACCION = {
     "enunciado": "reescribir el enunciado",
     "concepto": "retomarlo en clase",
@@ -1074,15 +1154,16 @@ FRENOS_ACCION = {
 }
 
 
-def _seccion_valoraciones(datos, activo=""):
-    """Lo que los alumnos dijeron de cada cuadernillo.
+def _estrellas_svg(promedio):
+    llenas = max(0, min(5, int(round(float(promedio)))))
+    iconos = "".join(_ico("star-full", 13) for _ in range(llenas))
+    iconos += "".join(_ico("star-empty", 13) for _ in range(5 - llenas))
+    return (f'<span class="estrellas" aria-label="{float(promedio):.1f} de 5">{iconos}</span> '
+            f'<b class="num-val">{float(promedio):.1f}</b>')
 
-    Es la contraparte de «Qué cuesta y dónde se atascan»: allí está lo que el
-    sistema midió, aquí lo que solo se puede saber preguntando. Juntos separan
-    dos casos que en la telemetría se ven idénticos: un cuadernillo LARGO
-    (mucho tiempo, pocos intentos) de uno DIFÍCIL (mucho tiempo, muchos
-    intentos).
-    """
+
+def _seccion_valoraciones(datos, activo=""):
+    """Lo que los alumnos dijeron de cada cuadernillo."""
     valoraciones = (datos or {}).get("valoraciones", [])
     if not valoraciones:
         return ('<div class="caja vacia">Todavía nadie ha valorado un cuadernillo. '
@@ -1102,13 +1183,7 @@ def _seccion_valoraciones(datos, activo=""):
         aprendizaje = v.get("aprendizaje")
         tiempo = v.get("tiempo_medio")
 
-        estrellas = ""
-        if aprendizaje is not None:
-            llenas = int(round(float(aprendizaje)))
-            estrellas = (f'<span class="estrellas">{"★" * llenas}{"☆" * (5 - llenas)}</span> '
-                         f'<b>{float(aprendizaje):.1f}</b>')
-        else:
-            estrellas = '<span class="tenue">—</span>'
+        estrellas = _estrellas_svg(aprendizaje) if aprendizaje is not None else '<span class="tenue">—</span>'
 
         if tiempo is not None:
             cerca = min(TIEMPOS_TEXTO, key=lambda k: abs(k - float(tiempo)))
@@ -1135,7 +1210,7 @@ def _seccion_valoraciones(datos, activo=""):
             accion = FRENOS_ACCION.get(f["freno"], "")
             marca = "" if f["freno"] == "nada" else ' class="mal"'
             filas += (
-                f'<tr><td>{html.escape(etiqueta)} '
+                f'<tr><td>{html.escape(etiqueta)}'
                 f'<div class="tenue chico">{html.escape(accion)}</div></td>'
                 f'<td class="num"><b{marca}>{f["personas"]}</b> '
                 f'<span class="tenue">de {n}</span></td></tr>')
@@ -1144,8 +1219,8 @@ def _seccion_valoraciones(datos, activo=""):
             quien = ("" if c.get("entregado") is not False
                      else ' <span class="tenue">· no entregó</span>')
             filas += (
-                f'<tr><td colspan="2"><div class="tenue chico">Comentario{quien}'
-                f'</div>{html.escape(c["comentario"])}</td></tr>')
+                f'<tr class="fila-comentario"><td colspan="2"><div class="tenue chico">Comentario{quien}'
+                f'</div><div class="comentario-txt">{html.escape(c["comentario"])}</div></td></tr>')
         return filas
 
     def resumen(items):
@@ -1188,6 +1263,7 @@ def _seccion_dificultad(datos, activo=""):
                 cuesta = f'<b>{mediana:g}</b>'
             orden = (f'<span class="tenue chico">celda {e["orden"]}</span>'
                      if e.get("orden") else "")
+            atasc_html = f'<span class="pill pill-danger"><b>{atascados}</b></span>' if atascados else _n(0)
             filas += (
                 f'<tr><td class="mono">{html.escape(e["exercise_id"])} {orden}</td>'
                 f'<td class="num">{_n(e.get("puntos_maximos"))}</td>'
@@ -1195,7 +1271,7 @@ def _seccion_dificultad(datos, activo=""):
                 f'<td class="num">{_n(resolvieron)}</td>'
                 f'<td class="num">{pct_primera}</td>'
                 f'<td class="num">{cuesta}</td>'
-                f'<td class="num">{"<b class=mal>%d</b>" % atascados if atascados else _n(0)}</td>'
+                f'<td class="num">{atasc_html}</td>'
                 f'<td class="num">{_n(e.get("alumnos_a_medias", 0))}</td></tr>')
         return filas
 
@@ -1227,9 +1303,9 @@ def _seccion_malentendidos(datos, activo=""):
         filas = ""
         for m in items[:8]:
             filas += (
-                f'<tr><td class="num"><b>{m["alumnos"]}</b></td>'
+                f'<tr><td class="num"><span class="pill pill-danger"><b>{m["alumnos"]}</b></span></td>'
                 f'<td class="mono">{html.escape(m["exercise_id"])}</td>'
-                f'<td><b>{html.escape(m["error_type"])}</b>'
+                f'<td><b class="error-inline">{html.escape(m["error_type"])}</b>'
                 f'<div class="tenue mensaje">{html.escape(m["mensaje"])}</div></td></tr>')
         return filas
 
@@ -1245,17 +1321,6 @@ def _seccion_malentendidos(datos, activo=""):
 
 
 def _guia_competencias(comps):
-    """Los siete indicadores con su texto completo, a la vista.
-
-    Hasta ahora los códigos I1…I7 solo se leían pasando el ratón por encima
-    («Pasa el ratón para leer cuál es»). Un código no dice nada por sí solo: el
-    docente tiene que poder leer qué mide cada uno sin adivinar ni recordar, y
-    menos aún con el ratón en una pantalla que va a mirar en clase.
-
-    Se marca cuántos ejercicios tiene cada uno porque es la otra mitad del
-    contexto: un indicador con cero ejercicios no es que el curso vaya mal, es
-    que todavía no se ha diseñado nada para él.
-    """
     if not comps:
         return ""
     filas = ""
@@ -1267,8 +1332,12 @@ def _guia_competencias(comps):
                   f'<td>{html.escape(c.get("descripcion", ""))}</td>'
                   f'<td class="num">{cuantos}</td></tr>')
     codigos = ", ".join(html.escape(_codigo(c)) for c in sorted(comps, key=lambda x: x.get("competencia_id", "")))
-    return (f'<details class="caja guia"><summary>Qué mide cada competencia '
-            f'({codigos})</summary><table>{filas}</table></details>')
+    return (f'<details class="caja guia"><summary>'
+            f'<span class="grupo-chev">{_ico("chevron-right", 14)}</span>'
+            f'<span>Qué mide cada competencia ({codigos})</span></summary>'
+            f'<div class="table-responsive"><table class="tabla-minimalista">'
+            f'<thead><tr><th>Competencia</th><th>Descripción del microcurrículo</th><th class="num">Cobertura</th></tr></thead>'
+            f'<tbody>{filas}</tbody></table></div></details>')
 
 
 def _seccion_competencias(datos, estudiantes=None):
@@ -1292,10 +1361,12 @@ def _seccion_competencias(datos, estudiantes=None):
         pct = int(100 * resolvieron / alumnos)
         color = VERDE if pct >= 70 else (AMBAR if pct >= 40 else ROJO)
         tarjetas += (
-            f'<div class="comp"><div class="comp-id">{_etiqueta_comp(c)}'
-            f' · {disenados} ejercicio{"" if disenados == 1 else "s"}</div>'
+            f'<div class="comp"><div class="comp-top">'
+            f'<div class="comp-id">{_etiqueta_comp(c)}</div>'
+            f'<span class="pill pill-neutral">{disenados} ej.</span></div>'
             f'<div class="comp-e"><b>{resolvieron}</b> de {alumnos} '
-            f'{"estudiante" if alumnos == 1 else "estudiantes"} resolvió alguno</div>'
+            f'{"estudiante" if alumnos == 1 else "estudiantes"} resolvió alguno '
+            f'<span class="comp-pct">({pct}%)</span></div>'
             f'<div class="barra"><div class="relleno" style="width:{pct}%;background:{color}"></div></div>'
             f'<div class="comp-d">{html.escape(c["descripcion"])}</div></div>')
     resto = ""
@@ -1303,39 +1374,39 @@ def _seccion_competencias(datos, estudiantes=None):
         resto += ('<p class="sub2">Con ejercicios pero sin actividad todavía: '
                   + ", ".join(f'<b title="{html.escape(c["descripcion"])}">{html.escape(_codigo(c))}</b>'
                               f' ({c["ejercicios_disenados"]})' for c in sin_datos)
-                  + '. <span class="tenue">Pasa el ratón para leer cuál es.</span></p>')
+                  + '. <span class="tenue">Pasa el cursor para leer la descripción.</span></p>')
     if sin_ejercicios:
-        resto += ('<p class="sub2">Sin ningún ejercicio que las evalúe todavía: '
+        resto += ('<p class="sub2">Sin ejercicios etiquetados todavía: '
                   + ", ".join(f'<b title="{html.escape(c["descripcion"])}">{html.escape(_codigo(c))}</b>'
                               for c in sin_ejercicios)
                   + '. <span class="tenue">Hasta que se etiqueten ejercicios con ella, nadie puede tener nivel ahí.</span></p>')
     if not tarjetas:
         return f'{grafico}<div class="caja vacia">Nadie ha trabajado aún ningún ejercicio etiquetado.</div>{resto}'
-    return (f'{grafico}<h3 class="h3">Cuántos han resuelto algo de cada competencia</h3>'
-            f'<p class="sub2">La barra es la parte del grupo con actividad que ya resolvió al menos un ejercicio de esa competencia. No es el nivel: el nivel está arriba y en la fila de cada estudiante.</p>'
+    return (f'{grafico}<h3 class="h3">Participación y resolución por competencia</h3>'
+            f'<p class="sub2">Proporción del grupo con actividad que ya resolvió al menos un ejercicio de cada competencia. El nivel diagnóstico (N1–N3) se muestra arriba y en la fila de cada estudiante.</p>'
             f'<div class="comps">{tarjetas}</div>{resto}')
 
 
 def _seccion_riesgo(datos, nombres, raiz):
     lista = (datos or {}).get("en_riesgo", [])
     if not lista:
-        return ('<div class="caja vacia">Nadie aparece peleando en vano. '
+        return ('<div class="caja vacia">Nadie aparece atascado en este momento. '
                 '<span class="tenue">Aquí salen quienes escribieron respuestas '
-                'que no les pasan; quien no ha entrado no aparece, porque de esa '
-                'persona no hay nada que medir.</span></div>')
+                'que no pasan; quien aún no ha entrado no aparece, porque todavía '
+                'no hay intentos que medir.</span></div>')
     filas = ""
     for a in lista[:8]:
         horas = a.get("horas_desde_ultima_actividad") or 0
         filas += (f'<tr><td>{_persona(a["student_id"], nombres, raiz)}</td>'
                   f'<td class="num">{a["ejercicios_resueltos"]}</td>'
-                  f'<td class="num"><b class="mal">{a["ejercicios_atascados"]}</b></td>'
+                  f'<td class="num"><span class="pill pill-danger"><b>{a["ejercicios_atascados"]}</b></span></td>'
                   f'<td class="num">{_n(a.get("ejercicios_a_medias"))}</td>'
                   f'<td class="tenue">{_hace(time.time() - horas * 3600)}</td></tr>')
-    return ('<div class="caja"><table>'
-            '<tr><th>Estudiante</th><th class="num">Resueltos</th>'
+    return ('<div class="caja table-responsive"><table class="tabla-minimalista">'
+            '<thead><tr><th>Estudiante</th><th class="num">Resueltos</th>'
             '<th class="num">Atascados</th><th class="num">A medias</th>'
-            '<th>Última vez</th></tr>'
-            f'{filas}</table></div>')
+            '<th>Última vez</th></tr></thead><tbody>'
+            f'{filas}</tbody></table></div>')
 
 
 def _seccion_salud(datos):
@@ -1345,382 +1416,622 @@ def _seccion_salud(datos):
     sin = s.get("ejercicios_sin_competencia", 0)
     aviso = ""
     if sin:
-        aviso = (f' · <span class="pend">{sin} ejercicio(s) sin competencia '
-                 f'asignada</span>')
-    return (f'<p class="sub2">{s.get("intentos_registrados", 0)} intentos '
-            f'registrados de {s.get("alumnos_con_telemetria", 0)} '
-            f'estudiante(s) · {s.get("relaciones_competencia", 0)} ejercicios '
-            f'etiquetados con su competencia{aviso}</p>')
+        aviso = (f'<span class="pill pill-warning">{_ico("alert", 12)} {sin} ejercicio(s) sin competencia asignada</span>')
+    return (f'<div class="salud-strip">'
+            f'<span><b>{s.get("intentos_registrados", 0)}</b> intentos registrados</span>'
+            f'<span class="sep" aria-hidden="true">·</span>'
+            f'<span><b>{s.get("alumnos_con_telemetria", 0)}</b> estudiante(s) con telemetría</span>'
+            f'<span class="sep" aria-hidden="true">·</span>'
+            f'<span><b>{s.get("relaciones_competencia", 0)}</b> ejercicios etiquetados</span>'
+            f'{aviso}</div>')
 
 
 ESTILO = """
   :root {
-    --bg-app: #f8fafc;
+    --font-sans: "IBM Plex Sans", "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bg-app: #f6f8fa;
     --surface: #ffffff;
-    --border: #e2e8f0;
-    --border-light: #f1f5f9;
+    --surface-2: #f1f5f9;
+    --surface-subtle: #f8fafc;
+    --border: #dde3ea;
+    --border-strong: #c5ced9;
+    --border-light: #eef2f6;
     --text-main: #0f172a;
-    --text-muted: #64748b;
-    --text-subtle: #94a3b8;
-    --primary: #2563eb;
-    --primary-light: #eff6ff;
+    --text-secondary: #334155;
+    --text-muted: #526071;
+    --text-subtle: #64748b;
+    --primary: #1e40af;
     --primary-hover: #1d4ed8;
-    --success: #16a34a;
-    --success-bg: #f0fdf4;
-    --success-border: #bbf7d0;
-    --warning: #d97706;
+    --primary-light: #eff4ff;
+    --primary-border: #c7d7fe;
+    --success: #15803d;
+    --success-ink: #15693a;
+    --success-bg: #ecfdf3;
+    --success-border: #b7ebc9;
+    --warning: #b45309;
+    --warning-ink: #92400e;
     --warning-bg: #fffbeb;
     --warning-border: #fde68a;
     --danger: #dc2626;
+    --danger-ink: #b91c1c;
     --danger-bg: #fef2f2;
     --danger-border: #fecaca;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  * { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: border-box; }
+  ::selection { background: #dbeafe; color: #0f172a; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; padding: 28px 20px 80px;
-    background: var(--bg-app); color: var(--text-main);
-    font: 14.5px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 24px 20px 76px;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font: 14.5px/1.55 var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    caret-color: var(--primary);
   }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .ico { display: inline-block; flex-shrink: 0; vertical-align: -0.15em; }
   .marco { max-width: 1240px; margin: 0 auto; }
-  
-  /* Cabecera y acciones */
-  .top-header {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    gap: 16px; flex-wrap: wrap; margin-bottom: 22px;
+
+  /* Foco visible accesible en todos los controles */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
   }
-  h1 { font-size: 26px; font-weight: 750; margin: 0 0 4px; color: var(--text-main); letter-spacing: -0.02em; }
-  .sub { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+  /* Cabecera operativa */
+  .top-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  h1 {
+    font-size: 1.625rem; font-weight: 750; margin: 0 0 4px;
+    color: var(--text-main); letter-spacing: -0.025em; line-height: 1.2;
+    text-wrap: balance;
+  }
+  .curso-tag {
+    font-weight: 600; color: var(--primary);
+    font-family: var(--font-mono); font-size: 1.25rem; letter-spacing: -0.01em;
+  }
+  .sub { color: var(--text-muted); font-size: 13.5px; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .sub-dot { color: var(--border-strong); }
   .btn-top-action {
-    background: #ffffff; border: 1px solid var(--border); color: var(--text-main);
-    padding: 8px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
-    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04); transition: all 0.15s ease;
+    background: var(--surface); border: 1px solid var(--border-strong); color: var(--text-main);
+    padding: 8px 14px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 600;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: var(--shadow-xs); cursor: pointer;
+    transition: border-color 160ms var(--ease), color 160ms var(--ease), background-color 160ms var(--ease);
   }
   .btn-top-action:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); text-decoration: none; }
-  
-  /* KPI Cards */
-  .kpi-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 14px; margin-bottom: 28px;
-  }
-  .kpi-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-  }
-  .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 3px 6px rgba(0,0,0,0.05); }
-  .kpi-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
-  .kpi-icon { font-size: 16px; }
-  .kpi-val { font-size: 24px; font-weight: 750; color: var(--text-main); line-height: 1.2; letter-spacing: -0.01em; }
-  .kpi-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 5px; }
-  .kpi-card-danger { border-left: 4px solid var(--danger); }
-  .kpi-card-warning { border-left: 4px solid var(--warning); }
-  .kpi-card-success { border-left: 4px solid var(--success); }
 
-  /* Tabs principales */
+  /* Banda de aviso analítica */
+  .banda {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-ink);
+    padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 18px; font-size: 13.5px;
+  }
+  .banda .ico { margin-top: 2px; color: var(--warning); }
+
+  /* Franja ejecutiva de indicadores (una sola superficie segmentada, sin tarjetas sueltas) */
+  .resumen-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); margin-bottom: 24px;
+    box-shadow: var(--shadow-xs); overflow: hidden;
+  }
+  .metrica {
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 4px;
+    border-right: 1px solid var(--border-light); position: relative;
+    text-align: left; background: transparent; border-top: 0; border-bottom: 0; border-left: 0;
+    font: inherit; color: inherit;
+  }
+  .metrica:last-child { border-right: none; }
+  button.metrica {
+    cursor: pointer;
+    transition: background-color 150ms var(--ease);
+  }
+  button.metrica:hover { background: var(--surface-subtle); }
+  .metrica-alerta { background: #fff9f9; }
+  button.metrica-alerta:hover { background: var(--danger-bg); }
+  .metrica-pendiente { background: #fffdf5; }
+  button.metrica-pendiente:hover { background: var(--warning-bg); }
+  .metrica-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    color: var(--text-muted); font-size: 12px; font-weight: 600;
+  }
+  .metrica-ico { color: var(--text-subtle); }
+  .metrica-alerta .metrica-ico { color: var(--danger); }
+  .metrica-pendiente .metrica-ico { color: var(--warning); }
+  .metrica-ok .metrica-ico { color: var(--success); }
+  .metrica-val {
+    font-size: 1.5rem; font-weight: 750; color: var(--text-main);
+    line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .metrica-alerta .metrica-val { color: var(--danger-ink); }
+  .metrica-unidad { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+  .metrica-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+  .metrica-accion {
+    font-size: 11.5px; font-weight: 600; color: var(--primary); margin-top: 4px;
+    display: inline-flex; align-items: center; gap: 3px;
+  }
+
+  /* Pestañas principales */
   .tabs-nav {
-    display: flex; gap: 6px; border-bottom: 1px solid var(--border);
-    margin-bottom: 24px; overflow-x: auto; padding-bottom: 2px;
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border);
+    margin-bottom: 24px; overflow-x: auto; scrollbar-width: thin;
   }
   .tab-btn {
-    background: none; border: none; padding: 10px 16px; font-size: 14px;
+    background: none; border: none; padding: 10px 15px 11px; font-size: 14px;
     font-weight: 600; color: var(--text-muted); cursor: pointer;
-    border-radius: 8px 8px 0 0; border-bottom: 2px solid transparent;
-    transition: all 0.15s ease; white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: color 150ms var(--ease), background-color 150ms var(--ease), border-color 150ms var(--ease);
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 8px;
   }
-  .tab-btn:hover { color: var(--text-main); background: #f1f5f9; }
-  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-light); }
+  .tab-btn:hover { color: var(--text-main); background: var(--surface-2); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--surface); }
   .tab-count {
-    background: #e2e8f0; color: var(--text-muted); font-size: 11px;
-    padding: 2px 7px; border-radius: 999px; font-weight: 700;
+    background: var(--surface-2); color: var(--text-muted); font-size: 11.5px;
+    padding: 1px 7px; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums;
   }
-  .tab-btn.active .tab-count { background: #dbeafe; color: #1e40af; }
+  .tab-btn.active .tab-count { background: var(--primary-light); color: var(--primary); }
   .tab-pane { display: none; }
-  .tab-pane.active { display: block; animation: fadeIn 0.15s ease; }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .tab-pane.active { display: block; animation: tabReveal 160ms var(--ease); }
+  @keyframes tabReveal { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* Cajas y tablas minimalistas */
+  /* Secciones, cajas y tipografía */
   .caja {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; overflow-x: auto; margin-bottom: 22px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    border-radius: var(--radius-md); overflow: hidden; margin-bottom: 22px;
+    padding: 8px;
+    box-shadow: var(--shadow-xs);
   }
-  .vacia { padding: 22px; color: var(--text-muted); font-size: 14px; }
-  h2 { font-size: 18px; font-weight: 700; margin: 28px 0 6px; color: var(--text-main); }
+  .vacia { padding: 20px 16px; color: var(--text-muted); font-size: 14px; }
+  .vacia-busqueda { text-align: center; padding: 28px 20px; }
+  h2 {
+    font-size: 1.125rem; font-weight: 700; margin: 28px 0 4px;
+    color: var(--text-main); letter-spacing: -0.015em; text-wrap: balance;
+  }
   h2:first-child { margin-top: 0; }
-  .sub2 { color: var(--text-muted); font-size: 13.5px; margin: 0 0 14px; line-height: 1.5; }
+  .h3 { font-size: 0.96rem; font-weight: 700; margin: 20px 0 4px; color: var(--text-main); }
+  .sub2 { color: var(--text-muted); font-size: 13.5px; margin: 0 0 14px; line-height: 1.55; max-width: 78ch; }
   .chico { font-size: 12px; }
-  a { color: var(--primary); text-decoration: none; font-weight: 600; }
+  a { color: var(--primary); text-decoration: none; font-weight: 600; text-underline-offset: 3px; }
   a:hover { text-decoration: underline; }
-  
-  .table-responsive { overflow-x: auto; }
+  .persona { color: var(--text-main); font-weight: 600; }
+  .persona:hover .persona-nom { color: var(--primary); text-decoration: underline; }
+
+  /* Tablas */
+  .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tabla-minimalista { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   .tabla-minimalista th {
-    text-align: left; font-size: 11px; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 0.05em; padding: 11px 16px;
+    text-align: left; font-size: 11.5px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 14px;
     border-bottom: 1px solid var(--border); font-weight: 700;
-    white-space: nowrap; background: #fafbfc;
+    white-space: nowrap; background: var(--surface-subtle);
   }
-  .tabla-minimalista td { padding: 12px 16px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
-  .tabla-minimalista tr.fila-estudiante { cursor: pointer; transition: background-color 0.12s ease; }
-  .tabla-minimalista tr.fila-estudiante:hover { background-color: #f8fafc; }
-  .tabla-minimalista tr:last-child td { border-bottom: none; }
-  
+  .tabla-minimalista td {
+    padding: 11px 14px; border-bottom: 1px solid var(--border-light);
+    vertical-align: middle; color: var(--text-main);
+  }
+  .tabla-minimalista tbody tr.fila-estudiante { cursor: pointer; transition: background-color 120ms var(--ease); }
+  .tabla-minimalista tbody tr.fila-estudiante:hover { background-color: #f4f7fb; }
+  .tabla-minimalista tbody tr.fila-estudiante.is-open { background-color: var(--primary-light); }
+  .tabla-minimalista tbody tr:last-child td { border-bottom: none; }
+
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
-  .tenue { color: var(--text-subtle); }
-  
-  /* Pills y badges */
+  .num-val { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); font-size: 12.5px; }
+  .tenue { color: var(--text-muted); }
+  .bien { color: var(--success-ink); font-weight: 600; }
+  .mal { color: var(--danger-ink); font-weight: 600; }
+  .pend { color: var(--warning-ink); font-weight: 600; }
+  .mensaje { font-size: 12.5px; margin-top: 2px; max-width: 68ch; word-break: break-word; }
+  .error-inline { font-family: var(--font-mono); font-size: 12.5px; color: var(--danger-ink); }
+  .comentario-txt { margin-top: 3px; color: var(--text-main); max-width: 72ch; }
+  .fila-comentario td { background: var(--surface-subtle); }
+
+  /* Pills y badges semánticos */
   .pill {
     display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
-    line-height: 1.35; white-space: nowrap;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  .pill-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
-  .pill-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
-  .pill-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
-  .pill-neutral { background: #f1f5f9; color: var(--text-muted); border: 1px solid var(--border); }
-  
-  .badge-cuad { background: var(--primary-light); color: var(--primary); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .pill-success { background: var(--success-bg); color: var(--success-ink); border: 1px solid var(--success-border); }
+  .pill-warning { background: var(--warning-bg); color: var(--warning-ink); border: 1px solid var(--warning-border); }
+  .pill-danger { background: var(--danger-bg); color: var(--danger-ink); border: 1px solid var(--danger-border); }
+  .pill-neutral { background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .badge-cuad {
+    background: var(--primary-light); color: var(--primary); border: 1px solid var(--primary-border);
+    padding: 2px 8px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+    white-space: nowrap; display: inline-block; margin-bottom: 2px;
+  }
   .badge-resueltos { font-variant-numeric: tabular-nums; color: var(--text-main); font-size: 13.5px; }
-  .badge-nota { font-family: ui-monospace, monospace; font-size: 12px; background: #f8fafc; border: 1px solid var(--border); padding: 2px 7px; border-radius: 4px; color: var(--text-main); }
-  .badge-entregas { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-  .badge-siguiente { background: #f1f5f9; border: 1px solid var(--border); border-radius: 6px; padding: 4px 9px; font-size: 12px; font-weight: 600; color: var(--text-main); display: inline-block; }
-  .marca { background: var(--primary); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; font-weight: 600; white-space: nowrap; }
-  .banda { background: #fdf9ef; border-left: 3px solid var(--warning); padding: 12px 16px; border-radius: 6px; margin-bottom: 18px; font-size: 14px; }
-  
-  /* Toolbar Estudiantes */
+  .notas-linea { margin-top: 3px; }
+  .badge-nota {
+    font-family: var(--font-mono); font-size: 11.5px; background: var(--surface-subtle);
+    border: 1px solid var(--border); padding: 1px 6px; border-radius: 4px;
+    color: var(--text-secondary); font-variant-numeric: tabular-nums; display: inline-block;
+  }
+  .badge-entregas { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+  .badge-siguiente {
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 4px 9px; font-size: 12px;
+    font-weight: 600; color: var(--text-secondary); display: inline-block; line-height: 1.35;
+  }
+  .badge-siguiente.sig-ok { background: var(--success-bg); border-color: var(--success-border); color: var(--success-ink); }
+  .badge-siguiente.sig-accion { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary); }
+  .cuad-celda { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .marca {
+    background: var(--primary); color: #ffffff; font-size: 11px; padding: 2px 7px;
+    border-radius: 999px; font-weight: 600; white-space: nowrap; display: inline-block;
+  }
+
+  /* Barra de herramientas de estudiantes */
   .toolbar-estudiantes {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-    gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border);
-    background: #fafbfc;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 12px 14px; border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm); margin-bottom: 6px;
+    background: var(--surface-subtle);
   }
+  .toolbar-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .toolbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .search-box {
-    display: flex; align-items: center; gap: 8px; background: #ffffff;
-    border: 1px solid #cbd5e1; border-radius: 8px; padding: 6px 12px;
-    min-width: 260px; flex: 1; max-width: 380px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    display: flex; align-items: center; gap: 8px; background: var(--surface);
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 6px 10px; min-width: 240px; flex: 1; max-width: 380px;
+    transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
   }
-  .search-box input { border: none; outline: none; font-size: 13.5px; width: 100%; background: transparent; color: var(--text-main); }
+  .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12); }
+  .search-icon { color: var(--text-muted); display: inline-flex; }
+  .search-box input {
+    border: none; outline: none; font: inherit; font-size: 13.5px;
+    width: 100%; background: transparent; color: var(--text-main);
+  }
+  .search-box input::placeholder { color: var(--text-subtle); }
+  .search-clear {
+    background: var(--surface-2); border: none; border-radius: 4px; color: var(--text-muted);
+    width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; padding: 0;
+  }
+  .search-clear:hover { color: var(--text-main); background: var(--border); }
+
+  .sort-control { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted); }
+  .sort-control select {
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 6px 10px; font: inherit; font-size: 13px; color: var(--text-main); cursor: pointer;
+  }
+  .contador-visibles {
+    font-size: 12.5px; font-weight: 600; color: var(--text-muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+
   .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
   .f-pill {
-    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px;
-    padding: 5px 12px; font-size: 12px; font-weight: 600; color: #475569;
-    cursor: pointer; transition: all 0.15s ease;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
+    padding: 5px 11px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease), color 140ms var(--ease);
   }
-  .f-pill:hover { border-color: #94a3b8; color: var(--text-main); }
+  .f-pill:hover { border-color: var(--primary); color: var(--primary); }
   .f-pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+  .f-pill-danger.active { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+  .f-count {
+    font-size: 11px; font-variant-numeric: tabular-nums; opacity: 0.85;
+    background: rgba(15, 23, 42, 0.06); padding: 0 6px; border-radius: 999px;
+  }
+  .f-pill.active .f-count { background: rgba(255, 255, 255, 0.22); opacity: 1; }
 
   /* Fila estudiante y avatar */
-  .estudiante-meta { display: flex; align-items: center; gap: 12px; }
+  .estudiante-meta { display: flex; align-items: center; gap: 11px; }
   .avatar {
     width: 34px; height: 34px; border-radius: 50%; display: flex;
     align-items: center; justify-content: center; font-size: 12px;
-    font-weight: 700; flex-shrink: 0;
+    font-weight: 700; flex-shrink: 0; letter-spacing: 0.02em;
   }
-  .estudiante-nombre { font-weight: 650; color: var(--text-main); font-size: 14px; }
-  .estudiante-sub { color: var(--text-muted); font-size: 12px; font-family: ui-monospace, monospace; }
-  .tiempo-rel { font-size: 13px; color: var(--text-main); white-space: nowrap; }
+  .estudiante-nombre { font-weight: 650; color: var(--text-main); font-size: 13.5px; line-height: 1.3; }
+  .estudiante-sub { color: var(--text-muted); font-size: 12px; font-family: var(--font-mono); }
+  .tiempo-rel { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
   .btn-desplegar {
-    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;
-    padding: 5px 10px; font-size: 12px; font-weight: 600; color: #334155;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-    transition: all 0.15s ease;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 6px 10px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 140ms var(--ease); white-space: nowrap;
   }
   .btn-desplegar:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
   .btn-desplegar.open { background: var(--primary); border-color: var(--primary); color: #ffffff; }
-  .btn-desplegar .arrow { font-size: 10px; transition: transform 0.15s ease; }
-  .col-accion { text-align: right; width: 110px; }
+  .btn-desplegar .arrow { transition: transform 160ms var(--ease); }
+  .btn-desplegar.open .arrow { transform: rotate(180deg); }
+  .col-accion { text-align: right; width: 108px; }
 
-  /* Acordeón / Drill-down de estudiante */
+  /* Acordeón / Drill-down de estudiante (sin barra lateral gruesa: borde completo + elevación suave) */
   .fila-detalle td {
-    background: #f8fafc; border-bottom: 2px solid #cbd5e1;
-    padding: 16px 20px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    background: #eef3f9; border-bottom: 1px solid var(--border-strong);
+    padding: 14px 16px;
   }
   .drilldown-wrapper {
-    background: #ffffff; border: 1px solid var(--border);
-    border-radius: 10px; border-left: 4px solid var(--primary);
-    padding: 18px 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    background: var(--surface); border: 1px solid var(--primary-border);
+    border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-sm);
   }
   .drilldown-header {
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid var(--border-light); padding-bottom: 12px;
     margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
   }
-  .drilldown-title { font-size: 15.5px; font-weight: 700; color: var(--text-main); }
-  .drilldown-sid { font-size: 12.5px; color: var(--text-muted); margin-left: 8px; }
-  .drilldown-actions { display: flex; gap: 10px; align-items: center; }
+  .drilldown-title { font-size: 15px; font-weight: 700; color: var(--text-main); }
+  .drilldown-sid { font-size: 12px; color: var(--text-muted); margin-left: 8px; }
+  .drilldown-actions { display: flex; gap: 8px; align-items: center; }
   .btn-link-out {
     font-size: 12.5px; font-weight: 600; color: var(--primary);
-    padding: 4px 9px; border-radius: 5px; text-decoration: none;
+    padding: 5px 10px; border-radius: var(--radius-sm); text-decoration: none;
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--primary-border); background: var(--primary-light);
   }
-  .btn-link-out:hover { background: var(--primary-light); text-decoration: none; }
+  .btn-link-out:hover { background: #dbeafe; text-decoration: none; }
   .btn-close-det {
-    background: none; border: 1px solid #cbd5e1; border-radius: 5px;
-    font-size: 12px; font-weight: 600; color: var(--text-muted);
-    padding: 4px 9px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+    padding: 5px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
-  .btn-close-det:hover { background: #f1f5f9; color: var(--text-main); }
+  .btn-close-det:hover { background: var(--surface-2); color: var(--text-main); }
 
-  .sub-kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .sub-kpi {
-    background: #f8fafc; border: 1px solid var(--border);
-    border-radius: 6px; padding: 7px 12px; font-size: 12.5px; color: #334155;
+  .sub-kpis {
+    display: inline-flex; flex-wrap: wrap; background: var(--surface-subtle);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    margin-bottom: 16px; overflow: hidden;
   }
-  .sub-kpi .kpi-num { font-weight: 700; font-size: 14.5px; margin-right: 4px; color: var(--text-main); }
-  .sub-kpi.kpi-alerta { background: var(--danger-bg); border-color: var(--danger-border); color: #991b1b; }
-  .sub-kpi.kpi-alerta .kpi-num { color: var(--danger); }
+  .sub-kpi {
+    padding: 7px 14px; font-size: 12.5px; color: var(--text-secondary);
+    border-right: 1px solid var(--border-light); font-variant-numeric: tabular-nums;
+  }
+  .sub-kpi:last-child { border-right: none; }
+  .sub-kpi .kpi-num { font-weight: 750; font-size: 14px; margin-right: 4px; color: var(--text-main); }
+  .sub-kpi.kpi-alerta { background: var(--danger-bg); color: var(--danger-ink); }
+  .sub-kpi.kpi-alerta .kpi-num { color: var(--danger-ink); }
 
   .subtabs-nav {
-    display: flex; gap: 6px; border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border);
+    margin-bottom: 16px; overflow-x: auto;
   }
   .subtab-btn {
-    background: none; border: none; padding: 8px 14px; font-size: 13px;
+    background: none; border: none; padding: 8px 13px; font-size: 13px;
     font-weight: 600; color: var(--text-muted); cursor: pointer;
-    border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
-  .subtab-btn:hover { color: var(--text-main); }
+  .subtab-btn:hover { color: var(--text-main); background: var(--surface-subtle); }
   .subtab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--primary-light); }
-  
+
+  /* Skeleton loader (en vez de spinner flotante) */
+  .skeleton-wrap { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+  .sk-line {
+    height: 14px; border-radius: 6px;
+    background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 50%, #eef2f6 75%);
+    background-size: 200% 100%; animation: skPulse 1.2s ease-in-out infinite;
+  }
+  .sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 4px; }
+  .sk-box { height: 76px; border-radius: 8px; background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 50%, #eef2f6 75%); background-size: 200% 100%; animation: skPulse 1.2s ease-in-out infinite; }
+  @keyframes skPulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
   /* Subtab 1: Microcompetencias */
   .comps-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px; margin-bottom: 6px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px; margin-bottom: 4px;
   }
   .comp-card-mini {
-    background: #ffffff; border: 1px solid var(--border);
-    border-radius: 8px; padding: 13px 15px;
+    background: var(--surface-subtle); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 13px 15px;
   }
-  .comp-mini-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-  .comp-mini-id { font-weight: 700; font-size: 14.5px; color: var(--text-main); }
-  .comp-mini-reason { font-size: 12px; color: var(--text-muted); line-height: 1.35; margin-bottom: 10px; min-height: 32px; }
+  .comp-mini-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .comp-mini-id { font-weight: 700; font-size: 14px; color: var(--text-main); }
+  .comp-mini-reason { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 10px; min-height: 34px; }
   .comp-mini-bar-group { margin-bottom: 8px; }
-  .comp-mini-stats { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 3px; }
-  .progress-bar-bg { background: #e2e8f0; border-radius: 999px; height: 6px; overflow: hidden; }
+  .comp-mini-stats { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .progress-bar-bg { background: var(--border); border-radius: 999px; height: 6px; overflow: hidden; }
   .progress-bar-fill { height: 100%; border-radius: 999px; }
-  .comp-mini-meta { font-size: 11px; color: var(--text-subtle); }
-  .comp-mini-desc { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.35; }
-  
-  /* Subtab 2: Cuadernillos tabla */
-  .tabla-sub { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .tabla-sub th { background: #fafbfc; padding: 9px 12px; font-size: 11px; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); text-align: left; }
-  .tabla-sub td { padding: 10px 12px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+  .comp-mini-meta { font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .comp-mini-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
 
   /* Subtab 3: Recorrido y Fallas */
-  .ejerc-filter-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .ejerc-filter-bar { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
   .ejerc-f-btn {
-    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
-    padding: 4px 10px; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px;
+    padding: 4px 11px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
   }
-  .ejerc-f-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+  .ejerc-f-btn.active { background: var(--text-main); color: #ffffff; border-color: var(--text-main); }
   .ejercicios-lista { display: flex; flex-direction: column; gap: 8px; }
   .ejercicio-item {
-    background: #ffffff; border: 1px solid var(--border);
-    border-radius: 8px; padding: 12px 14px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 11px 14px;
   }
-  .ejercicio-item.atascado { border-left: 3px solid var(--danger); }
-  .ejercicio-item.amedias { border-left: 3px solid var(--warning); }
-  .ejercicio-item.resuelto { border-left: 3px solid var(--success); }
+  .ejercicio-item.atascado { border-color: var(--danger-border); background: #fffafa; }
+  .ejercicio-item.amedias { border-color: var(--warning-border); background: #fffdf7; }
+  .ejercicio-item.resuelto { border-color: var(--border); }
   .ejercicio-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .ejercicio-cod { font-weight: 700; font-size: 13.5px; color: var(--text-main); }
-  .badge-semana { background: #f1f5f9; color: #475569; font-size: 11px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
-  .ejercicio-meta { display: flex; align-items: center; gap: 10px; }
+  .ejercicio-cod { font-weight: 700; font-size: 13px; color: var(--text-main); }
+  .badge-semana { background: var(--surface-2); color: var(--text-secondary); font-size: 11.5px; padding: 2px 7px; border-radius: 4px; margin-left: 6px; font-weight: 600; }
+  .ejercicio-meta { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
   .ejercicio-intentos { font-size: 12px; color: var(--text-muted); }
-  
-  .error-box {
-    background: #0f172a; border-radius: 6px; padding: 10px 12px;
-    margin-top: 8px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px;
-  }
-  .error-type { color: #f87171; font-weight: 700; margin-bottom: 4px; }
-  .error-code { color: #fecaca; margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: inherit; }
 
-  .detalle-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 28px; color: var(--text-muted); font-size: 13.5px; }
-  .spinner { width: 18px; height: 18px; border: 2px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.6s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-box {
+    background: #0f172a; border-radius: var(--radius-sm); padding: 10px 12px;
+    margin-top: 8px; font-family: var(--font-mono); font-size: 12px;
+  }
+  .error-type { color: #fca5a5; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .error-code { color: #f1f5f9; margin: 0; white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: inherit; line-height: 1.45; }
 
   /* Desplegables de grupos */
   .grupos { overflow: visible; }
   .grupo { border-bottom: 1px solid var(--border); }
   .grupo:last-child { border-bottom: none; }
-  .grupo>summary {
+  .grupo > summary {
     cursor: pointer; padding: 12px 16px; display: flex; align-items: center;
     gap: 8px; flex-wrap: wrap; list-style: none; user-select: none;
+    transition: background-color 120ms var(--ease);
   }
-  .grupo>summary::-webkit-details-marker { display: none; }
-  .grupo>summary::before { content: "▸"; color: var(--text-muted); font-size: 12px; width: 10px; }
-  .grupo[open]>summary::before { content: "▾"; }
-  .grupo>summary:hover { background: #f8fafc; }
-  .grupo[open]>summary { border-bottom: 1px solid var(--border); }
-  .gtit { font-weight: 650; color: var(--text-main); font-size: 14.5px; }
+  .grupo > summary::-webkit-details-marker { display: none; }
+  .grupo > summary:hover { background: var(--surface-subtle); }
+  .grupo[open] > summary { border-bottom: 1px solid var(--border); background: var(--surface-subtle); }
+  .grupo-chev { display: inline-flex; color: var(--text-muted); transition: transform 160ms var(--ease); }
+  .grupo[open] > summary .grupo-chev, .guia[open] > summary .grupo-chev { transform: rotate(90deg); }
+  .gtit { font-weight: 700; color: var(--text-main); font-size: 14px; }
   .gcod { font-size: 12px; }
-  .gres { margin-left: auto; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+  .gres { margin-left: auto; font-size: 13px; color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .gtabla { overflow-x: auto; }
-  
-  .estrellas { color: var(--warning); letter-spacing: 1px; }
-  .guia summary { cursor: pointer; font-weight: 600; color: var(--primary); list-style: none; padding: 10px 14px; }
-  .guia summary::-webkit-details-marker { display: none; }
-  .guia summary:before { content: '▸ '; color: var(--text-muted); }
-  .guia[open] summary:before { content: '▾ '; }
-  .guia table { margin-top: 4px; }
-  .guia td { vertical-align: top; padding: 8px 12px; font-size: 13px; }
 
-  /* Competencias generales */
-  .comps { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 14px; }
-  .comp { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-  .comp-id { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; font-weight: 700; }
-  .comp-e { font-size: 14px; color: var(--text-main); margin-bottom: 8px; }
-  .comp-d { font-size: 12.5px; color: var(--text-muted); margin-top: 9px; line-height: 1.45; }
-  .barra { height: 7px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
-  .relleno { height: 100%; border-radius: 4px; }
-  
-  .nivel { display: inline-block; font-size: 18px; font-weight: 700; line-height: 1; padding: 4px 9px; border-radius: 6px; color: #fff; margin-bottom: 8px; }
-  .nivel.sinmedir { background: none; color: var(--text-subtle); font-size: 14px; font-weight: 600; padding: 4px 0; }
-  .nivel-por { font-size: 12.5px; color: var(--text-muted); margin: -4px 0 10px; line-height: 1.4; }
-  .semanas { margin: 0 0 14px; font-size: 13.5px; }
-  .semanas a { display: inline-block; padding: 3px 10px; margin: 0 5px 5px 0; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; color: var(--text-main); background: #fff; }
-  .semanas a.puesto { background: var(--text-main); color: #fff; border-color: var(--text-main); }
-  
-  .btn { padding: 8px 16px; border: 0; border-radius: 6px; background: var(--text-main); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
-  .btn:hover { opacity: .9; }
-  .btn:disabled { opacity: .5; cursor: default; }
-  .volver { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; font-size: 13.5px; }
-  .docentes-lista { margin-top: 14px; font-size: 12.5px; color: var(--text-muted); }
-  .docentes-label { font-weight: 600; }
-
-  /* Nivel por competencia: chips en el listado. Un color por nivel, el mismo
-     que las pills del despliegue y los gráficos: N3 verde, N2 ámbar, N1 rojo,
-     sin evidencia gris. */
-  .celda-chips { width: 280px; }
-  .chip-comp {
-    display: inline-flex; align-items: center; gap: 5px; margin: 2px 6px 2px 0;
-    padding: 2px 7px 2px 6px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
-    background: #f8fafc; font-size: 12px; line-height: 1.3; cursor: help;
+  .estrellas { color: var(--warning); display: inline-flex; align-items: center; gap: 1px; vertical-align: -1px; margin-right: 4px; }
+  .guia > summary {
+    cursor: pointer; font-weight: 600; color: var(--primary); list-style: none;
+    padding: 12px 16px; display: flex; align-items: center; gap: 8px;
   }
-  .chip-cod { font-weight: 700; color: var(--text-main); letter-spacing: .01em; }
-  .chip-niv { font-weight: 800; font-size: 11.5px; padding: 1px 6px; border-radius: 999px; color: #fff; background: #cbd5e1; }
-  .chip-rv { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .guia > summary::-webkit-details-marker { display: none; }
+  .guia > summary:hover { background: var(--surface-subtle); }
+  .guia[open] > summary { border-bottom: 1px solid var(--border); }
+
+  /* Salud y Competencias */
+  .salud-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+    font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .salud-strip .sep { color: var(--border-strong); }
+  .comps { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 16px; }
+  .comp { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 15px 16px; box-shadow: var(--shadow-xs); }
+  .comp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .comp-id { font-size: 14px; color: var(--text-main); }
+  .comp-e { font-size: 13.5px; color: var(--text-main); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .comp-pct { color: var(--text-muted); font-weight: 600; }
+  .comp-d { font-size: 12.5px; color: var(--text-muted); margin-top: 10px; line-height: 1.45; }
+  .barra { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .relleno { height: 100%; border-radius: 999px; }
+
+  .nivel-por { font-size: 12.5px; color: var(--text-secondary); margin: 0 0 10px; line-height: 1.45; }
+  .semanas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 16px; font-size: 13px; }
+  .semanas a {
+    display: inline-block; padding: 4px 11px; border: 1px solid var(--border-strong);
+    border-radius: 999px; text-decoration: none; color: var(--text-secondary); background: var(--surface);
+    font-weight: 600;
+  }
+  .semanas a:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
+  .semanas a.puesto { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+  /* Botones y formulario de corte */
+  .btn {
+    padding: 8px 16px; border: 1px solid var(--primary); border-radius: var(--radius-sm);
+    background: var(--primary); color: #ffffff; font: inherit; font-size: 13.5px;
+    font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    transition: background-color 140ms var(--ease), opacity 140ms var(--ease);
+  }
+  .btn:hover { background: var(--primary-hover); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-sec {
+    padding: 7px 13px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text-main); font: inherit; font-size: 13px;
+    font-weight: 600; cursor: pointer;
+  }
+  .btn-sec:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  .corte-form {
+    padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+  }
+  .corte-campo { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 220px; max-width: 340px; }
+  .corte-campo label { font-size: 13px; font-weight: 600; color: var(--text-main); }
+  .corte-campo input {
+    padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    font: inherit; font-size: 14px; color: var(--text-main); background: var(--surface);
+  }
+  .corte-campo input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12); }
+  .corte-estado { font-size: 13px; font-weight: 600; min-height: 20px; align-self: center; }
+  .corte-estado.ok { color: var(--success-ink); }
+  .corte-estado.err { color: var(--danger-ink); }
+
+  .volver {
+    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px;
+    font-size: 13.5px; color: var(--text-secondary); font-weight: 600;
+  }
+  .volver:hover { color: var(--primary); }
+  .docentes-lista { margin-top: 10px; font-size: 12.5px; color: var(--text-muted); }
+  .docentes-label { font-weight: 600; color: var(--text-secondary); }
+
+  /* Ficha cabecera estudiante */
+  .ficha-header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 22px;
+    box-shadow: var(--shadow-xs);
+  }
+  .ficha-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+
+  /* Chips de nivel por competencia */
+  .celda-chips { min-width: 240px; }
+  .chip-comp {
+    display: inline-flex; align-items: center; gap: 6px; margin: 3px 6px 3px 0;
+    padding: 4px 9px 4px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap;
+    background: var(--surface-subtle); font-size: 12px; line-height: 1.35; cursor: help;
+  }
+  .chip-cod { font-weight: 700; color: var(--text-main); letter-spacing: 0.01em; }
+  .chip-niv { font-weight: 800; font-size: 11px; padding: 2px 7px; border-radius: 999px; color: #ffffff; background: #cbd5e1; }
+  .chip-rv { color: var(--text-secondary); font-variant-numeric: tabular-nums; font-size: 11.5px; }
   .chip-n3 { background: var(--success-bg); border-color: var(--success-border); }
   .chip-n3 .chip-niv { background: var(--success); }
   .chip-n2 { background: var(--warning-bg); border-color: var(--warning-border); }
   .chip-n2 .chip-niv { background: var(--warning); }
   .chip-n1 { background: var(--danger-bg); border-color: var(--danger-border); }
   .chip-n1 .chip-niv { background: var(--danger); }
-  .chip-sin .chip-niv { background: none; color: var(--text-subtle); font-weight: 700; }
+  .chip-sin .chip-niv { background: none; color: var(--text-muted); font-weight: 700; padding: 1px 2px; }
   .chip-sin .chip-cod { color: var(--text-muted); font-weight: 600; }
 
-  .leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-muted); margin: 0 0 10px; }
-  .leyenda .cuadro { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-  .table-container > .leyenda { padding: 0 16px 6px; }
+  .leyenda {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-muted);
+    margin: 0 0 10px; align-items: center;
+  }
+  .leyenda .cuadro { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .table-container > .leyenda { padding: 8px 12px 10px; margin: 0 0 4px; border-bottom: 1px solid var(--border-light); background: var(--surface); }
 
-  /* Gráficos SVG inline: escalan al ancho de su caja. */
+  /* Gráficos SVG inline */
   .grafico { display: block; width: 100%; height: auto; max-width: 820px; font-family: inherit; }
-  .grafico-caja { padding: 16px 18px 12px; margin-bottom: 14px; }
-  .grafico-en-grupo { padding: 12px 16px 4px; border-bottom: 1px dashed var(--border); }
-  .grafico-titulo { font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
-  .h3 { font-size: 15px; font-weight: 700; margin: 18px 0 4px; color: var(--text-main); }
+  .grafico-caja { padding: 16px 18px 14px; margin-bottom: 16px; }
+  .grafico-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .grafico-titulo { font-size: 14px; font-weight: 700; color: var(--text-main); }
+  .grafico-pie { font-size: 12.5px; color: var(--text-muted); margin: 10px 0 0; max-width: 76ch; }
+  .grafico-en-grupo { padding: 14px 16px 8px; border-bottom: 1px solid var(--border-light); background: var(--surface-subtle); }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .resumen-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metrica { border-bottom: 1px solid var(--border-light); }
+    .metrica:nth-child(2n) { border-right: none; }
+    .metrica:nth-last-child(-n+2) { border-bottom: none; }
+    .sk-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    body { padding: 16px 12px 60px; }
+    .resumen-strip { grid-template-columns: 1fr; }
+    .metrica { border-right: none; border-bottom: 1px solid var(--border-light); }
+    .metrica:last-child { border-bottom: none; }
+    .search-box { max-width: none; min-width: 0; width: 100%; }
+    .tabla-minimalista th, .tabla-minimalista td { padding: 9px 10px; }
+    .drilldown-wrapper { padding: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
 """
 
 
@@ -1739,176 +2050,208 @@ def _html_panel(base_url, datos=None, aviso=None):
     nombres = (datos or {}).get("nombres") or {}
     ultima = max((e["cuando"] for e in entregas), default=0)
     raiz = base_url.rstrip("/")
-    
+
     lista_estudiantes = [e for e in (datos or {}).get("estudiantes", []) if e.get("rol") != "instructor"]
     total_estudiantes = len(lista_estudiantes)
     activos_recientes = sum(1 for e in lista_estudiantes if _epoch_iso(e.get("ultimo_intento")) or _epoch_iso(e.get("ultimo_ingreso")))
     total_atascados = sum(e.get("ejercicios_atascados", 0) for e in lista_estudiantes)
     estudiantes_con_atascados = sum(1 for e in lista_estudiantes if e.get("ejercicios_atascados", 0) > 0)
-    
+
     por_calificar = sum(1 for e in entregas if not e["calificada"][0] or e["calificada"][1])
     sin_recoger = sum(f.get("sin_recoger") or 0 for f in ciclo)
     total_pendientes_entrega = por_calificar + sin_recoger
 
-    banda_analitica = (f'<div class="banda">{html.escape(aviso)}</div>' if aviso else "")
-    
-    # Subtítulo activo
+    banda_analitica = (f'<div class="banda" role="alert">{_ico("alert", 16)}<div>{html.escape(aviso)}</div></div>'
+                       if aviso else "")
+
     info_activo = next((f for f in ciclo if f["activa"]), None)
     if info_activo and info_activo.get("cierra"):
         sub_activo = f"Cierra {html.escape(str(info_activo['cierra'])[:16])}"
     elif info_activo and info_activo.get("abre"):
         sub_activo = f"Abre {html.escape(str(info_activo['abre'])[:16])}"
     elif activo:
-        sub_activo = "Publicado sin límite de fecha"
+        sub_activo = "Publicado sin fecha de cierre"
     else:
         sub_activo = "Ningún cuadernillo activo"
 
     cabecera = f"""
-    <div class="top-header">
+    <header class="top-header">
       <div>
-        <h1>Tu curso: <span style="font-weight:400">{html.escape(CURSO)}</span></h1>
+        <h1>Panel docente <span class="curso-tag">{html.escape(CURSO)}</span></h1>
         <p class="sub">
-          Panel de progreso y analítica docente · Última entrega: {_hace(ultima)}
+          <span>Seguimiento de estudiantes, cuadernillos y competencias</span>
+          <span class="sub-dot" aria-hidden="true">·</span>
+          <span>Última entrega: {_hace(ultima)}</span>
         </p>
       </div>
       <div>
-        <a class="btn-top-action" href="{raiz}/formgrader">
-          <span>Ir a formgrader</span> <span>↗</span>
+        <a class="btn-top-action" href="{html.escape(raiz, quote=True)}/formgrader">
+          <span>Abrir formgrader</span> {_ico("external", 14)}
         </a>
       </div>
-    </div>
+    </header>
     """
 
-    kpis = f"""
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Cuadernillo de la semana</span>
-          <span class="kpi-icon">📓</span>
+    clase_atencion = "metrica-alerta" if estudiantes_con_atascados > 0 else "metrica-ok"
+    ico_atencion = _ico("alert", 16, "metrica-ico") if estudiantes_con_atascados > 0 else _ico("check-circle", 16, "metrica-ico")
+    accion_atencion = ('<span class="metrica-accion">Filtrar en listado →</span>'
+                       if estudiantes_con_atascados > 0 else '')
+
+    clase_entregas = "metrica-pendiente" if total_pendientes_entrega > 0 else ""
+    accion_entregas = ('<span class="metrica-accion">Ver cuadernillos →</span>'
+                       if total_pendientes_entrega > 0 else '')
+
+    resumen = f"""
+    <section class="resumen-strip" aria-label="Resumen operativo del curso">
+      <div class="metrica">
+        <div class="metrica-head">
+          <span>Esta semana</span>
+          {_ico("book", 16, "metrica-ico")}
         </div>
-        <div class="kpi-val">{html.escape(_titulo(activo)) if activo else '<span class="tenue">Sin activo</span>'}</div>
-        <div class="kpi-sub">{sub_activo}</div>
+        <div class="metrica-val">{html.escape(_titulo(activo)) if activo else '<span class="tenue">Sin activo</span>'}</div>
+        <div class="metrica-sub">{sub_activo}</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-head">
-          <span class="kpi-label">Estudiantes matriculados</span>
-          <span class="kpi-icon">👥</span>
+
+      <div class="metrica">
+        <div class="metrica-head">
+          <span>Estudiantes</span>
+          {_ico("users", 16, "metrica-ico")}
         </div>
-        <div class="kpi-val">{total_estudiantes}</div>
-        <div class="kpi-sub"><b style="color:var(--success)">{activos_recientes}</b> con actividad en plataforma</div>
+        <div class="metrica-val">{total_estudiantes}</div>
+        <div class="metrica-sub"><b class="bien">{activos_recientes}</b> con actividad registrada</div>
       </div>
-      <div class="kpi-card {'kpi-card-danger' if estudiantes_con_atascados > 0 else 'kpi-card-success'}">
-        <div class="kpi-head">
-          <span class="kpi-label">Atención requerida</span>
-          <span class="kpi-icon">{'⚠️' if estudiantes_con_atascados > 0 else '✅'}</span>
+
+      <button type="button" class="metrica {clase_atencion}" onclick="irAAtascados()" title="Mostrar solo los estudiantes con ejercicios atascados">
+        <div class="metrica-head">
+          <span>Atención requerida</span>
+          {ico_atencion}
         </div>
-        <div class="kpi-val">{estudiantes_con_atascados} <span class="chico tenue">estudiante(s)</span></div>
-        <div class="kpi-sub">{total_atascados} ejercicio(s) con bloqueo recurrente</div>
-      </div>
-      <div class="kpi-card {'kpi-card-warning' if total_pendientes_entrega > 0 else ''}">
-        <div class="kpi-head">
-          <span class="kpi-label">Entregas por gestionar</span>
-          <span class="kpi-icon">📥</span>
+        <div class="metrica-val">{estudiantes_con_atascados} <span class="metrica-unidad">est.</span></div>
+        <div class="metrica-sub">{total_atascados} ejercicio(s) con bloqueo activo</div>
+        {accion_atencion}
+      </button>
+
+      <button type="button" class="metrica {clase_entregas}" onclick="switchMainTab('tab-cuadernillos')" title="Ir al ciclo de cuadernillos y entregas">
+        <div class="metrica-head">
+          <span>Entregas por gestionar</span>
+          {_ico("inbox", 16, "metrica-ico")}
         </div>
-        <div class="kpi-val">{total_pendientes_entrega}</div>
-        <div class="kpi-sub">{por_calificar} por calificar · {sin_recoger} sin recoger</div>
-      </div>
-    </div>
+        <div class="metrica-val">{total_pendientes_entrega}</div>
+        <div class="metrica-sub">{por_calificar} por calificar · {sin_recoger} sin recoger</div>
+        {accion_entregas}
+      </button>
+    </section>
     """
 
     tabs_nav = f"""
-    <nav class="tabs-nav" role="tablist">
-      <button type="button" class="tab-btn active" data-tab="tab-estudiantes" onclick="switchMainTab('tab-estudiantes')" role="tab">
-        <span>👥 Estudiantes</span> <span class="tab-count">{total_estudiantes}</span>
+    <nav class="tabs-nav" role="tablist" aria-label="Secciones del panel docente">
+      <button type="button" class="tab-btn active" id="btn-tab-estudiantes" data-tab="tab-estudiantes"
+              role="tab" aria-selected="true" aria-controls="tab-estudiantes"
+              onclick="switchMainTab('tab-estudiantes')">
+        {_ico("users", 15)} <span>Estudiantes</span> <span class="tab-count">{total_estudiantes}</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="tab-cuadernillos" onclick="switchMainTab('tab-cuadernillos')" role="tab">
-        <span>📓 Cuadernillos y Entregas</span> <span class="tab-count">{len(ciclo)}</span>
+      <button type="button" class="tab-btn" id="btn-tab-cuadernillos" data-tab="tab-cuadernillos"
+              role="tab" aria-selected="false" aria-controls="tab-cuadernillos"
+              onclick="switchMainTab('tab-cuadernillos')">
+        {_ico("book", 15)} <span>Cuadernillos y entregas</span> <span class="tab-count">{len(ciclo)}</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="tab-diagnostico" onclick="switchMainTab('tab-diagnostico')" role="tab">
-        <span>📊 Diagnóstico y Telemetría</span>
+      <button type="button" class="tab-btn" id="btn-tab-diagnostico" data-tab="tab-diagnostico"
+              role="tab" aria-selected="false" aria-controls="tab-diagnostico"
+              onclick="switchMainTab('tab-diagnostico')">
+        {_ico("activity", 15)} <span>Diagnóstico y telemetría</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="tab-competencias" onclick="switchMainTab('tab-competencias')" role="tab">
-        <span>🎯 Competencias y Cortes</span>
+      <button type="button" class="tab-btn" id="btn-tab-competencias" data-tab="tab-competencias"
+              role="tab" aria-selected="false" aria-controls="tab-competencias"
+              onclick="switchMainTab('tab-competencias')">
+        {_ico("target", 15)} <span>Competencias y cortes</span>
       </button>
     </nav>
     """
 
-    # Panel Tab 1: Estudiantes
     pane_estudiantes = f"""
-    <div id="tab-estudiantes" class="tab-pane active" role="tabpanel">
+    <section id="tab-estudiantes" class="tab-pane active" role="tabpanel" aria-labelledby="btn-tab-estudiantes">
       <h2>Listado de estudiantes</h2>
-      <p class="sub2">Cada fila lleva el <b>nivel de hoy en cada competencia</b>: código oficial, N1/N2/N3 y ejercicios resueltos/intentados. Un guion es «sin evidencia» (menos de 3 ejercicios intentados), que no es lo mismo que N1. Pasa el ratón por una chip para leer el porqué; haz clic en la fila o en <b>Ver detalle ▾</b> para ver cuadernillos y fallas celda por celda.</p>
+      <p class="sub2">Cada fila muestra el <b>nivel de hoy en cada competencia</b> (código oficial, N1–N3 y resueltos/intentados). Un guion significa «sin evidencia» (menos de 3 ejercicios intentados), distinto de N1. Selecciona cualquier fila para revisar cuadernillos y fallas celda por celda.</p>
       {_seccion_estudiantes(datos, historial, notas, raiz)}
-    </div>
+    </section>
     """
 
-    # Panel Tab 2: Cuadernillos y Entregas
     pane_cuadernillos = f"""
-    <div id="tab-cuadernillos" class="tab-pane" role="tabpanel">
-      <h2>En qué punto está cada cuadernillo</h2>
-      <p class="sub2">Generar → Publicar → los alumnos lo traen, trabajan y entregan → Recoger → Calificar → subir notas. La columna <b>Te toca</b> indica la siguiente acción recomendada.</p>
+    <section id="tab-cuadernillos" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-cuadernillos">
+      <h2>Estado del ciclo por cuadernillo</h2>
+      <p class="sub2">Flujo operativo: Generar → Publicar → los alumnos lo traen, trabajan y entregan → Recoger → Calificar → subir notas. La columna <b>Siguiente paso</b> indica la acción pendiente.</p>
       {_seccion_ciclo(ciclo, hay_historial)}
 
       <h2>Entregas recogidas en disco</h2>
       <p class="sub2">Entregas que Collect ya trajo a tu carpeta para calificar, agrupadas por cuadernillo.</p>
       {_seccion_entregas(entregas, notas, nombres, raiz, activo)}
-    </div>
+    </section>
     """
 
-    # Panel Tab 3: Diagnóstico y Telemetría
     grafico_actividad = (_grafico_actividad(datos) or
                          '<div class="caja vacia">Todavía no hay dos días con intentos '
-                         'reales para dibujar la línea.</div>')
+                         'reales para dibujar la línea de actividad.</div>')
     pane_diagnostico = f"""
-    <div id="tab-diagnostico" class="tab-pane" role="tabpanel">
-      <h2>Cuándo trabajan</h2>
-      <p class="sub2">Intentos reales por día (ejecutar la celda vacía no cuenta). Si todo se amontona la víspera del cierre, conviene abrir el cuadernillo antes o recordarlo a mitad de semana.</p>
+    <section id="tab-diagnostico" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-diagnostico">
+      <h2>Ritmo de trabajo semanal</h2>
+      <p class="sub2">Intentos reales por día (ejecutar la celda vacía no cuenta). Permite detectar si el grupo trabaja de forma distribuida o se concentra la víspera del cierre.</p>
       {grafico_actividad}
 
       <h2>Qué cuesta y dónde se atascan</h2>
-      <p class="sub2">Por ejercicio: la barra dice cuántos lo intentaron de verdad y cuántos de ellos lo resolvieron (verde) o se quedaron atascados (rojo). En la tabla, cuántos pasaron a la primera y cuántos intentos costó a quienes lo resolvieron. «Atascado» es quien escribió una respuesta que no pasa y no ha vuelto a pasar.</p>
+      <p class="sub2">Por ejercicio: cuántos lo intentaron, cuántos lo resolvieron (verde) y cuántos quedaron atascados (rojo). «Atascado» es quien escribió una respuesta que no pasa y aún no logra aprobarla.</p>
       {_seccion_dificultad(datos, activo)}
 
-      <h2>Lo que se están equivocando igual (Malentendidos comunes)</h2>
-      <p class="sub2">El mismo error en varias personas. Suele indicar una laguna conceptual para retomar en clase.</p>
+      <h2>Malentendidos comunes</h2>
+      <p class="sub2">Errores repetidos entre varios estudiantes en el mismo ejercicio; señalan conceptos clave para retomar en clase.</p>
       {_seccion_malentendidos(datos, activo)}
 
-      <h2>Quién está peleando solo</h2>
-      <p class="sub2">Estudiantes con alta tasa de fallos recientes que podrían requerir acompañamiento.</p>
+      <h2>Estudiantes que requieren acompañamiento</h2>
+      <p class="sub2">Personas con alta concentración de fallos recientes que podrían estar bloqueadas.</p>
       {_seccion_riesgo(datos, nombres, raiz)}
 
-      <h2>Qué dicen ellos del cuadernillo (Valoraciones)</h2>
-      <p class="sub2">Percepción subjetiva de aprendizaje (estrellas), tiempo real dedicado, causas de freno reportadas y comentarios directos.</p>
+      <h2>Valoraciones del cuadernillo</h2>
+      <p class="sub2">Percepción de aprendizaje, tiempo dedicado, causas de freno reportadas por el grupo y comentarios abiertos.</p>
       {_seccion_valoraciones(datos, activo)}
-    </div>
+    </section>
     """
 
-    # Panel Tab 4: Competencias y Cortes
     pane_competencias = f"""
-    <div id="tab-competencias" class="tab-pane" role="tabpanel">
-      <h2>Cómo va el grupo por competencia</h2>
-      <p class="sub2">Cada estudiante recibe un nivel por competencia a partir de lo que intentó y resolvió: <b>N3</b> lo resuelve con soltura, <b>N2</b> lo resuelve pero le cuesta (2 o más fallos por ejercicio, o lo deja a medias), <b>N1</b> no le sale. Con menos de 3 ejercicios intentados no hay nivel: es «sin evidencia», no N1. Los códigos son los del microcurrículo (mCP17, mCC87, mCC103); I1, I3, I4 son la clave interna.</p>
+    <section id="tab-competencias" class="tab-pane" role="tabpanel" aria-labelledby="btn-tab-competencias">
+      <h2>Avance del grupo por competencia</h2>
+      <p class="sub2">Cada estudiante recibe un nivel según lo intentado y resuelto: <b>N3</b> lo resuelve con soltura, <b>N2</b> lo resuelve pero le cuesta (2 o más fallos por ejercicio o lo deja a medias) y <b>N1</b> todavía no le sale. Con menos de 3 ejercicios intentados se reporta «sin evidencia». Los códigos corresponden al microcurrículo (mCP17, mCC87, mCC103).</p>
       {_seccion_salud(datos)}
       {_seccion_competencias(datos, lista_estudiantes)}
       {_guia_competencias((datos or {}).get('competencias', []))}
 
-      <h2>Congelar un corte</h2>
-      <p class="sub2">El nivel de competencias mostrado es el de <b>hoy</b>. Un corte almacena una instantánea con fecha y umbrales para contrastar el avance a lo largo del semestre.</p>
-      <p class="sub2">Asigna un nombre descriptivo: <b>pre</b>, <b>post</b>, <b>corte 1</b>… Repetir un nombre sobrescribe ese corte.</p>
-      <div class="caja" style="padding: 18px 20px;">
-        <label for="corte-etiqueta" style="font-weight:600; margin-right:8px;">Nombre del corte:</label>
-        <input id="corte-etiqueta" type="text" maxlength="60" placeholder="corte_1"
-               style="padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:14px; min-width:200px;">
-        <button id="corte-btn" class="btn" style="margin-left:8px;">Congelar el corte de hoy</button>
-        <span id="corte-dice" class="sub2" style="margin-left:12px; font-weight:600;" role="status" aria-live="polite"></span>
+      <h2>Congelar un corte evaluativo</h2>
+      <p class="sub2">Guarda una instantánea fechada de los niveles de hoy (por ejemplo, <b>pre</b>, <b>corte_1</b> o <b>post</b>) para comparar el progreso a lo largo del semestre. Repetir una etiqueta sobrescribe ese corte.</p>
+      <div class="caja corte-form">
+        <div class="corte-campo">
+          <label for="corte-etiqueta">Nombre del corte</label>
+          <input id="corte-etiqueta" type="text" maxlength="60" placeholder="Ej.: corte_1">
+        </div>
+        <button type="button" id="corte-btn" class="btn">{_ico("camera", 15)} <span>Congelar corte de hoy</span></button>
+        <span id="corte-dice" class="corte-estado" role="status" aria-live="polite"></span>
       </div>
-    </div>
+    </section>
     """
+
+    iconos_js = json.dumps({
+        "target": _ico("target", 14),
+        "book": _ico("book", 14),
+        "alert": _ico("alert", 14),
+        "check": _ico("check-circle", 13),
+        "external": _ico("external", 13),
+        "x": _ico("x", 13),
+        "terminal": _ico("terminal", 13),
+    }, ensure_ascii=False).replace("</", "<\\/")
+    raiz_js = json.dumps(raiz).replace("</", "<\\/")
 
     scripts = rf"""
 <script>
 (function() {{
-  var raiz = "{raiz}";
+  var raiz = {raiz_js};
+  var ICO = {iconos_js};
   var cacheEstudiantes = {{}};
   window.currentFiltroEst = "todos";
 
@@ -1917,24 +2260,19 @@ def _html_panel(base_url, datos=None, aviso=None):
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }}
 
-  // --- Cambio de pestañas principales ---
+  // --- Navegación de pestañas principales (clic + teclado) ---
+  var TABS = ["tab-estudiantes", "tab-cuadernillos", "tab-diagnostico", "tab-competencias"];
+
   window.switchMainTab = function(tabId) {{
-    var tabs = ["tab-estudiantes", "tab-cuadernillos", "tab-diagnostico", "tab-competencias"];
-    tabs.forEach(function(t) {{
+    TABS.forEach(function(t) {{
       var pane = document.getElementById(t);
       var btn = document.querySelector('.tab-btn[data-tab="' + t + '"]');
-      if (pane) {{
-        if (t === tabId) pane.classList.add("active");
-        else pane.classList.remove("active");
-      }}
+      var activo = (t === tabId);
+      if (pane) pane.classList.toggle("active", activo);
       if (btn) {{
-        if (t === tabId) {{
-          btn.classList.add("active");
-          btn.setAttribute("aria-selected", "true");
-        }} else {{
-          btn.classList.remove("active");
-          btn.setAttribute("aria-selected", "false");
-        }}
+        btn.classList.toggle("active", activo);
+        btn.setAttribute("aria-selected", activo ? "true" : "false");
+        btn.setAttribute("tabindex", activo ? "0" : "-1");
       }}
     }});
     if (history.replaceState) {{
@@ -1942,16 +2280,48 @@ def _html_panel(base_url, datos=None, aviso=None):
     }}
   }};
 
-  // --- Filtro y búsqueda en tabla de estudiantes ---
+  var tablist = document.querySelector('.tabs-nav[role="tablist"]');
+  if (tablist) {{
+    tablist.addEventListener("keydown", function(e) {{
+      var btns = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+      var idx = btns.indexOf(document.activeElement);
+      if (idx === -1) return;
+      var next = null;
+      if (e.key === "ArrowRight") next = (idx + 1) % btns.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + btns.length) % btns.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = btns.length - 1;
+      if (next !== null) {{
+        e.preventDefault();
+        btns[next].focus();
+        window.switchMainTab(btns[next].getAttribute("data-tab"));
+      }}
+    }});
+  }}
+
+  // Acceso directo desde la franja superior
+  window.irAAtascados = function() {{
+    window.switchMainTab("tab-estudiantes");
+    var btn = document.querySelector('#filtro-pills-est .f-pill[data-filtro="atascados"]');
+    if (btn) window.setFiltroEstudiantes("atascados", btn);
+    var tabla = document.getElementById("tabla-estudiantes");
+    if (tabla) tabla.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+  }};
+
+  // --- Filtro, búsqueda y ordenamiento en tabla de estudiantes ---
   window.filtrarEstudiantes = function() {{
     var input = document.getElementById("filtro-busqueda-est");
+    var btnLimpiar = document.getElementById("btn-limpiar-busqueda");
     var txt = (input ? input.value : "").toLowerCase().trim();
+    if (btnLimpiar) btnLimpiar.hidden = !txt;
+
     var filtroPill = window.currentFiltroEst || "todos";
     var filas = document.querySelectorAll(".fila-estudiante");
+    var total = filas.length;
     var visibles = 0;
 
     filas.forEach(function(fila) {{
-      var sid = fila.getAttribute("data-sid") || "";
+      var sid = (fila.getAttribute("data-sid") || "").toLowerCase();
       var safeId = fila.getAttribute("data-safeid") || "";
       var nombre = fila.getAttribute("data-nombre") || "";
       var email = fila.getAttribute("data-email") || "";
@@ -1962,66 +2332,140 @@ def _html_panel(base_url, datos=None, aviso=None):
 
       var coincideTexto = !txt || nombre.indexOf(txt) !== -1 || email.indexOf(txt) !== -1 || sid.indexOf(txt) !== -1;
       var coincideFiltro = true;
-      if (filtroPill === "atascados") {{
-        coincideFiltro = atascados > 0;
-      }} else if (filtroPill === "al_dia") {{
-        coincideFiltro = atascados === 0 && ingreso;
-      }} else if (filtroPill === "sin_actividad") {{
-        coincideFiltro = !ingreso;
-      }} else if (filtroPill === "sin_nivel") {{
-        coincideFiltro = nivel === 0;
-      }}
+      if (filtroPill === "atascados") coincideFiltro = atascados > 0;
+      else if (filtroPill === "al_dia") coincideFiltro = atascados === 0 && ingreso;
+      else if (filtroPill === "sin_actividad") coincideFiltro = !ingreso;
+      else if (filtroPill === "sin_nivel") coincideFiltro = nivel === 0;
 
       if (coincideTexto && coincideFiltro) {{
-        fila.style.display = "";
+        fila.hidden = false;
         visibles++;
       }} else {{
-        fila.style.display = "none";
-        if (detRow) detRow.style.display = "none";
+        fila.hidden = true;
+        if (detRow) detRow.hidden = true;
+        fila.classList.remove("is-open");
+        var b = document.getElementById("btn-toggle-" + safeId);
+        if (b) {{ b.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }}
       }}
     }});
 
+    var contador = document.getElementById("contador-visibles-est");
+    if (contador) contador.textContent = visibles + " de " + total;
     var noRes = document.getElementById("no-coincidencias-est");
-    if (noRes) noRes.style.display = (visibles === 0 ? "block" : "none");
+    if (noRes) noRes.hidden = (visibles > 0);
+  }};
+
+  window.limpiarBusquedaEstudiantes = function() {{
+    var input = document.getElementById("filtro-busqueda-est");
+    if (input) {{ input.value = ""; input.focus(); }}
+    window.filtrarEstudiantes();
+  }};
+
+  window.resetFiltrosEstudiantes = function() {{
+    var input = document.getElementById("filtro-busqueda-est");
+    if (input) input.value = "";
+    var btnTodos = document.querySelector('#filtro-pills-est .f-pill[data-filtro="todos"]');
+    window.setFiltroEstudiantes("todos", btnTodos);
   }};
 
   window.setFiltroEstudiantes = function(filtro, btn) {{
     window.currentFiltroEst = filtro;
     var pills = document.querySelectorAll("#filtro-pills-est .f-pill");
-    pills.forEach(function(p) {{ p.classList.remove("active"); }});
-    if (btn) btn.classList.add("active");
+    pills.forEach(function(p) {{
+      var activo = (p === btn);
+      p.classList.toggle("active", activo);
+      p.setAttribute("aria-pressed", activo ? "true" : "false");
+    }});
     window.filtrarEstudiantes();
   }};
 
+  // Conserva orden original para restaurarlo
+  var tbodyEst = document.getElementById("tbody-estudiantes");
+  var ordenInicial = [];
+  if (tbodyEst) {{
+    ordenInicial = Array.prototype.slice.call(tbodyEst.querySelectorAll("tr.fila-estudiante"));
+  }}
+
+  window.ordenarEstudiantes = function(criterio) {{
+    if (!tbodyEst) return;
+    var pares = ordenInicial.map(function(fila) {{
+      var safeId = fila.getAttribute("data-safeid");
+      return {{ fila: fila, det: document.getElementById("det-row-" + safeId) }};
+    }});
+    if (criterio === "atascados") {{
+      pares.sort(function(a, b) {{
+        return parseInt(b.fila.getAttribute("data-atascados") || "0", 10) - parseInt(a.fila.getAttribute("data-atascados") || "0", 10);
+      }});
+    }} else if (criterio === "actividad") {{
+      pares.sort(function(a, b) {{
+        return parseInt(b.fila.getAttribute("data-ultimo") || "0", 10) - parseInt(a.fila.getAttribute("data-ultimo") || "0", 10);
+      }});
+    }} else if (criterio === "resueltos") {{
+      pares.sort(function(a, b) {{
+        return parseInt(b.fila.getAttribute("data-resueltos") || "0", 10) - parseInt(a.fila.getAttribute("data-resueltos") || "0", 10);
+      }});
+    }} else if (criterio === "nombre") {{
+      pares.sort(function(a, b) {{
+        return (a.fila.getAttribute("data-nombre") || "").localeCompare(b.fila.getAttribute("data-nombre") || "", "es");
+      }});
+    }}
+    pares.forEach(function(p) {{
+      tbodyEst.appendChild(p.fila);
+      if (p.det) tbodyEst.appendChild(p.det);
+    }});
+  }};
+
   // --- Despliegue interactivo / Accordion por estudiante ---
-  window.toggleFilaEstudiante = function(sid, safeId, nombre, evt) {{
-    if (evt) evt.stopPropagation();
+  window.toggleDesdeFila = function(tr, evt) {{
+    if (!tr) return;
+    if (evt) {{
+      if (evt.target && evt.target.closest("a")) return;
+      evt.stopPropagation();
+    }}
+    var sid = tr.getAttribute("data-sid") || "";
+    var safeId = tr.getAttribute("data-safeid") || "";
+    var nombre = tr.getAttribute("data-nombre-real") || sid;
+    toggleFilaEstudiante(sid, safeId, nombre, tr);
+  }};
+
+  function toggleFilaEstudiante(sid, safeId, nombre, tr) {{
     var row = document.getElementById("det-row-" + safeId);
-    var arrow = document.getElementById("arrow-" + safeId);
     var btn = document.getElementById("btn-toggle-" + safeId);
+    var fila = tr || document.getElementById("fila-" + safeId);
     if (!row) return;
 
-    var abierto = row.style.display === "table-row";
-    if (abierto) {{
-      row.style.display = "none";
-      if (arrow) arrow.textContent = "▾";
-      if (btn) btn.classList.remove("open");
-    }} else {{
-      row.style.display = "table-row";
-      if (arrow) arrow.textContent = "▴";
-      if (btn) btn.classList.add("open");
+    var abrir = row.hidden;
+    row.hidden = !abrir;
+    if (fila) fila.classList.toggle("is-open", abrir);
+    if (btn) {{
+      btn.classList.toggle("open", abrir);
+      btn.setAttribute("aria-expanded", abrir ? "true" : "false");
+    }}
+    if (abrir) {{
       if (!cacheEstudiantes[sid]) {{
-        cargarDetalleEstudiante(sid, safeId, nombre);
+        window.cargarDetalleEstudiante(sid, safeId, nombre);
       }} else {{
         renderDetalleEstudiante(sid, safeId, nombre, cacheEstudiantes[sid]);
       }}
     }}
+  }}
+
+  window.cerrarDetalle = function(safeId) {{
+    var fila = document.getElementById("fila-" + safeId);
+    if (fila) {{
+      toggleFilaEstudiante(fila.getAttribute("data-sid") || "", safeId, fila.getAttribute("data-nombre-real") || "", fila);
+    }}
   }};
 
-  function cargarDetalleEstudiante(sid, safeId, nombre) {{
+  window.cargarDetalleEstudiante = function(sid, safeId, nombre) {{
     var box = document.getElementById("det-box-" + safeId);
     if (!box) return;
-    box.innerHTML = '<div class="detalle-loading"><div class="spinner"></div><div>Cargando recorrido y microcompetencias de <b>' + esc(nombre) + '</b>…</div></div>';
+    box.innerHTML =
+      '<div class="skeleton-wrap" aria-busy="true" aria-label="Cargando detalle del estudiante">' +
+      '  <div class="sk-line" style="width:38%"></div>' +
+      '  <div class="sk-line" style="width:62%;height:11px"></div>' +
+      '  <div class="sk-grid"><div class="sk-box"></div><div class="sk-box"></div><div class="sk-box"></div></div>' +
+      '</div>';
 
     fetch(raiz + "/panel-docente/api/estudiante/" + encodeURIComponent(sid))
       .then(function(r) {{
@@ -2032,10 +2476,20 @@ def _html_panel(base_url, datos=None, aviso=None):
         cacheEstudiantes[sid] = data;
         renderDetalleEstudiante(sid, safeId, nombre, data);
       }})
-      .catch(function(err) {{
-        box.innerHTML = '<div class="vacia" style="text-align:center"><p style="color:var(--danger)">No se pudo cargar el detalle del estudiante.</p><button type="button" class="btn btn-sm" onclick="cargarDetalleEstudiante(\'' + esc(sid) + '\', \'' + safeId + '\', \'' + esc(nombre) + '\')">Reintentar</button></div>';
+      .catch(function() {{
+        box.innerHTML =
+          '<div class="drilldown-wrapper" style="text-align:center">' +
+          '<p class="mal" style="margin:0 0 10px">No se pudo cargar el detalle de ' + esc(nombre) + '.</p>' +
+          '<button type="button" class="btn-sec" data-retry-safeid="' + esc(safeId) + '">Reintentar</button>' +
+          '</div>';
+        var retry = box.querySelector("[data-retry-safeid]");
+        if (retry) {{
+          retry.addEventListener("click", function() {{
+            window.cargarDetalleEstudiante(sid, safeId, nombre);
+          }});
+        }}
       }});
-  }}
+  }};
 
   function renderDetalleEstudiante(sid, safeId, nombre, data) {{
     var box = document.getElementById("det-box-" + safeId);
@@ -2051,31 +2505,29 @@ def _html_panel(base_url, datos=None, aviso=None):
 
     var h = '<div class="drilldown-wrapper">';
     h += '<div class="drilldown-header">';
-    h += '  <div><span class="drilldown-title">Detalle de aprendizaje: <b>' + esc(nombre) + '</b></span><span class="drilldown-sid mono">(' + esc(sid) + ')</span></div>';
+    h += '  <div><span class="drilldown-title">' + esc(nombre) + '</span><span class="drilldown-sid mono">' + esc(sid) + '</span></div>';
     h += '  <div class="drilldown-actions">';
-    h += '    <a class="btn-link-out" href="' + raiz + '/panel-docente/estudiante/' + encodeURIComponent(sid) + '" target="_blank">Abrir ficha completa ↗</a>';
-    h += '    <button type="button" class="btn-close-det" onclick="toggleFilaEstudiante(\'' + esc(sid) + '\', \'' + safeId + '\', \'' + esc(nombre) + '\', event)">✕ Cerrar</button>';
+    h += '    <a class="btn-link-out" href="' + esc(raiz) + '/panel-docente/estudiante/' + encodeURIComponent(sid) + '" target="_blank" rel="noopener noreferrer">Ficha completa ' + ICO.external + '</a>';
+    h += '    <button type="button" class="btn-close-det" onclick="cerrarDetalle(\'' + esc(safeId) + '\')">' + ICO.x + ' Cerrar</button>';
     h += '  </div>';
     h += '</div>';
 
-    // Sub-KPIs
     h += '<div class="sub-kpis">';
-    h += '  <div class="sub-kpi"><span class="kpi-num">' + nResueltos + '</span> <span class="kpi-txt">ejercicios resueltos</span></div>';
-    h += '  <div class="sub-kpi ' + (nAtascados > 0 ? 'kpi-alerta' : '') + '"><span class="kpi-num">' + nAtascados + '</span> <span class="kpi-txt">ejercicios atascados</span></div>';
-    h += '  <div class="sub-kpi"><span class="kpi-num">' + nEntregados + '/' + cuads.length + '</span> <span class="kpi-txt">cuadernillos entregados</span></div>';
+    h += '  <div class="sub-kpi"><span class="kpi-num">' + nResueltos + '</span> resueltos</div>';
+    h += '  <div class="sub-kpi ' + (nAtascados > 0 ? 'kpi-alerta' : '') + '"><span class="kpi-num">' + nAtascados + '</span> atascados</div>';
+    h += '  <div class="sub-kpi"><span class="kpi-num">' + nEntregados + '/' + cuads.length + '</span> cuadernillos entregados</div>';
     h += '</div>';
 
-    // Sub-tabs navigation
     h += '<div class="subtabs-nav" role="tablist">';
-    h += '  <button type="button" class="subtab-btn active" id="st-btn-comps-' + safeId + '" onclick="switchSubTab(\'' + safeId + '\', \'comps\')">🎯 Microcompetencias (' + comps.length + ')</button>';
-    h += '  <button type="button" class="subtab-btn" id="st-btn-cuads-' + safeId + '" onclick="switchSubTab(\'' + safeId + '\', \'cuads\')">📓 Cuadernillos (' + cuads.length + ')</button>';
-    h += '  <button type="button" class="subtab-btn" id="st-btn-ejercs-' + safeId + '" onclick="switchSubTab(\'' + safeId + '\', \'ejercs\')">⚠️ Recorrido y Fallas (' + ejercs.length + ')</button>';
+    h += '  <button type="button" class="subtab-btn active" role="tab" aria-selected="true" id="st-btn-comps-' + esc(safeId) + '" onclick="switchSubTab(\'' + esc(safeId) + '\', \'comps\')">' + ICO.target + ' Microcompetencias (' + comps.length + ')</button>';
+    h += '  <button type="button" class="subtab-btn" role="tab" aria-selected="false" id="st-btn-cuads-' + esc(safeId) + '" onclick="switchSubTab(\'' + esc(safeId) + '\', \'cuads\')">' + ICO.book + ' Cuadernillos (' + cuads.length + ')</button>';
+    h += '  <button type="button" class="subtab-btn" role="tab" aria-selected="false" id="st-btn-ejercs-' + esc(safeId) + '" onclick="switchSubTab(\'' + esc(safeId) + '\', \'ejercs\')">' + ICO.alert + ' Recorrido y fallas (' + ejercs.length + ')</button>';
     h += '</div>';
 
     // Subtab 1: Microcompetencias
-    h += '<div class="subtab-pane active" id="st-pane-comps-' + safeId + '">';
+    h += '<div class="subtab-pane" id="st-pane-comps-' + safeId + '">';
     if (!comps.length) {{
-      h += '<div class="vacia" style="padding:12px 0">Sin datos de competencias registrados para este estudiante.</div>';
+      h += '<div class="vacia" style="padding:10px 0">Sin datos de competencias registrados para este estudiante.</div>';
     }} else {{
       h += '<div class="comps-grid">';
       comps.forEach(function(c) {{
@@ -2095,7 +2547,7 @@ def _html_panel(base_url, datos=None, aviso=None):
         h += '  <div class="comp-mini-reason">' + esc(c.motivo_nivel || 'Sin evidencia suficiente para dictaminar nivel') + '</div>';
         h += '  <div class="comp-mini-bar-group">';
         h += '    <div class="comp-mini-stats"><span>' + resueltos + ' de ' + vistos + ' resueltos</span><span>' + pct + '%</span></div>';
-        h += '    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%; background:' + barColor + '"></div></div>';
+        h += '    <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + pct + '%;background:' + barColor + '"></div></div>';
         h += '  </div>';
         h += '  <div class="comp-mini-meta">' + (c.intentos || 0) + ' intento(s) · ' + (c.abandonos || 0) + ' abandono(s)</div>';
         h += '  <div class="comp-mini-desc">' + esc(c.descripcion || '') + '</div>';
@@ -2106,49 +2558,44 @@ def _html_panel(base_url, datos=None, aviso=None):
     h += '</div>';
 
     // Subtab 2: Cuadernillos
-    h += '<div class="subtab-pane" id="st-pane-cuads-' + safeId + '" style="display:none">';
+    h += '<div class="subtab-pane" id="st-pane-cuads-' + safeId + '" hidden>';
     if (!cuads.length) {{
-      h += '<div class="vacia" style="padding:12px 0">No hay cuadernillos registrados en el curso.</div>';
+      h += '<div class="vacia" style="padding:10px 0">No hay cuadernillos registrados en el curso.</div>';
     }} else {{
-      h += '<table class="tabla-sub">';
+      h += '<div class="table-responsive"><table class="tabla-minimalista">';
       h += '<thead><tr><th>Cuadernillo</th><th>Descargado</th><th>Entregado</th><th class="num">Nota oficial</th><th>Estado</th></tr></thead><tbody>';
       cuads.forEach(function(q) {{
         var notaTxt = (q.nota_obtenida !== null && q.nota_maxima !== null)
-          ? ('<b>' + q.nota_obtenida + '</b> / ' + q.nota_maxima)
+          ? ('<b>' + esc(q.nota_obtenida) + '</b> / ' + esc(q.nota_maxima))
           : '<span class="tenue">—</span>';
         var estadoPill = '';
-        if (q.reentregada) {{
-          estadoPill = '<span class="pill pill-warning">Reentregado tras calificar</span>';
-        }} else if (q.calificada) {{
-          estadoPill = '<span class="pill pill-success">Calificado</span>';
-        }} else if (q.entregado) {{
-          estadoPill = '<span class="pill pill-warning">Por calificar</span>';
-        }} else if (q.traido) {{
-          estadoPill = '<span class="pill pill-neutral">En progreso</span>';
-        }} else {{
-          estadoPill = '<span class="tenue chico">Sin abrir</span>';
-        }}
+        if (q.reentregada) estadoPill = '<span class="pill pill-danger">Reentregado tras calificar</span>';
+        else if (q.calificada) estadoPill = '<span class="pill pill-success">Calificado</span>';
+        else if (q.entregado) estadoPill = '<span class="pill pill-warning">Aún sin calificar</span>';
+        else if (q.traido) estadoPill = '<span class="pill pill-neutral">En progreso</span>';
+        else estadoPill = '<span class="tenue chico">Sin abrir</span>';
         h += '<tr>';
         h += '  <td><b>' + esc(q.titulo) + '</b> <span class="mono tenue chico">(' + esc(q.tarea) + ')</span></td>';
-        h += '  <td>' + (q.traido_hace ? q.traido_hace : '<span class="tenue">No</span>') + '</td>';
-        h += '  <td>' + (q.entregado_hace ? q.entregado_hace : '<span class="tenue">Sin entregar</span>') + '</td>';
+        h += '  <td>' + (q.traido_hace ? esc(q.traido_hace) : '<span class="tenue">No</span>') + '</td>';
+        h += '  <td>' + (q.entregado_hace ? esc(q.entregado_hace) : '<span class="tenue">Sin entregar</span>') + '</td>';
         h += '  <td class="num">' + notaTxt + '</td>';
         h += '  <td>' + estadoPill + '</td>';
         h += '</tr>';
       }});
-      h += '</tbody></table>';
+      h += '</tbody></table></div>';
     }}
     h += '</div>';
 
     // Subtab 3: Recorrido y Fallas
-    h += '<div class="subtab-pane" id="st-pane-ejercs-' + safeId + '" style="display:none">';
+    h += '<div class="subtab-pane" id="st-pane-ejercs-' + safeId + '" hidden>';
     if (!ejercs.length) {{
-      h += '<div class="vacia" style="padding:12px 0">El estudiante aún no ha ejecutado ninguna prueba de código en sus cuadernillos.</div>';
+      h += '<div class="vacia" style="padding:10px 0">El estudiante aún no ha ejecutado ninguna prueba de código en sus cuadernillos.</div>';
     }} else {{
+      var nFallas = ejercs.filter(function(e){{ return !e.resuelto && !e.solo_ejecuto_vacio; }}).length;
       h += '<div class="ejerc-filter-bar">';
-      h += '  <button type="button" class="ejerc-f-btn active" onclick="filtrarEjercicios(\'' + safeId + '\', \'todos\', this)">Todos (' + ejercs.length + ')</button>';
-      h += '  <button type="button" class="ejerc-f-btn" onclick="filtrarEjercicios(\'' + safeId + '\', \'fallas\', this)">⚠️ Solo fallas / atascados (' + ejercs.filter(function(e){{ return !e.resuelto; }}).length + ')</button>';
-      h += '  <button type="button" class="ejerc-f-btn" onclick="filtrarEjercicios(\'' + safeId + '\', \'resueltos\', this)">✅ Resueltos (' + ejercs.filter(function(e){{ return e.resuelto; }}).length + ')</button>';
+      h += '  <button type="button" class="ejerc-f-btn active" onclick="filtrarEjercicios(\'' + esc(safeId) + '\', \'todos\', this)">Todos (' + ejercs.length + ')</button>';
+      h += '  <button type="button" class="ejerc-f-btn" onclick="filtrarEjercicios(\'' + esc(safeId) + '\', \'fallas\', this)">' + ICO.alert + ' Fallas / a medias (' + nFallas + ')</button>';
+      h += '  <button type="button" class="ejerc-f-btn" onclick="filtrarEjercicios(\'' + esc(safeId) + '\', \'resueltos\', this)">' + ICO.check + ' Resueltos (' + nResueltos + ')</button>';
       h += '</div>';
 
       h += '<div class="ejercicios-lista" id="ejerc-list-' + safeId + '">';
@@ -2165,7 +2612,7 @@ def _html_panel(base_url, datos=None, aviso=None):
 
         if (!e.resuelto && (e.ultimo_error || e.ultimo_mensaje)) {{
           h += '<div class="error-box">';
-          if (e.ultimo_error) h += '<div class="error-type">📌 ' + esc(e.ultimo_error) + '</div>';
+          if (e.ultimo_error) h += '<div class="error-type">' + ICO.terminal + ' ' + esc(e.ultimo_error) + '</div>';
           if (e.ultimo_mensaje) h += '<pre class="error-code">' + esc(e.ultimo_mensaje) + '</pre>';
           h += '</div>';
         }}
@@ -2175,41 +2622,35 @@ def _html_panel(base_url, datos=None, aviso=None):
     }}
     h += '</div>';
 
-    h += '</div>'; // drilldown-wrapper
+    h += '</div>';
     box.innerHTML = h;
   }}
 
   window.switchSubTab = function(safeId, tabKey) {{
-    var panes = ["comps", "cuads", "ejercs"];
-    panes.forEach(function(k) {{
+    ["comps", "cuads", "ejercs"].forEach(function(k) {{
       var p = document.getElementById("st-pane-" + k + "-" + safeId);
       var b = document.getElementById("st-btn-" + k + "-" + safeId);
-      if (p) p.style.display = (k === tabKey ? "block" : "none");
+      var activo = (k === tabKey);
+      if (p) p.hidden = !activo;
       if (b) {{
-        if (k === tabKey) b.classList.add("active");
-        else b.classList.remove("active");
+        b.classList.toggle("active", activo);
+        b.setAttribute("aria-selected", activo ? "true" : "false");
       }}
     }});
   }};
 
   window.filtrarEjercicios = function(safeId, tipo, btn) {{
-    var parent = btn.parentElement;
-    var btns = parent.querySelectorAll(".ejerc-f-btn");
+    var btns = btn.parentElement.querySelectorAll(".ejerc-f-btn");
     btns.forEach(function(b){{ b.classList.remove("active"); }});
     btn.classList.add("active");
 
     var list = document.getElementById("ejerc-list-" + safeId);
     if (!list) return;
-    var items = list.querySelectorAll(".ejercicio-item");
-    items.forEach(function(item) {{
+    list.querySelectorAll(".ejercicio-item").forEach(function(item) {{
       var estado = item.getAttribute("data-estado");
-      if (tipo === "todos") {{
-        item.style.display = "block";
-      }} else if (tipo === "fallas") {{
-        item.style.display = (estado === "atascado" || estado === "amedias") ? "block" : "none";
-      }} else if (tipo === "resueltos") {{
-        item.style.display = (estado === "resuelto") ? "block" : "none";
-      }}
+      if (tipo === "todos") item.hidden = false;
+      else if (tipo === "fallas") item.hidden = !(estado === "atascado" || estado === "amedias");
+      else if (tipo === "resueltos") item.hidden = (estado !== "resuelto");
     }});
   }};
 
@@ -2218,14 +2659,21 @@ def _html_panel(base_url, datos=None, aviso=None):
   var diceCorte = document.getElementById("corte-dice");
   if (btnCorte) {{
     function xsrf() {{
-      var m = document.cookie.match(/\\b_xsrf=([^;]+)/);
+      var m = document.cookie.match(/\b_xsrf=([^;]+)/);
       return m ? decodeURIComponent(m[1]) : "";
     }}
     btnCorte.addEventListener("click", function () {{
-      var etiqueta = (document.getElementById("corte-etiqueta").value || "").trim();
-      if (!etiqueta) {{ diceCorte.textContent = "Ponle un nombre al corte."; return; }}
+      var input = document.getElementById("corte-etiqueta");
+      var etiqueta = (input ? input.value : "").trim();
+      diceCorte.className = "corte-estado";
+      if (!etiqueta) {{
+        diceCorte.textContent = "Asigna un nombre al corte antes de guardar.";
+        diceCorte.classList.add("err");
+        if (input) input.focus();
+        return;
+      }}
       btnCorte.disabled = true;
-      diceCorte.textContent = "Congelando…";
+      diceCorte.textContent = "Congelando corte…";
       fetch(raiz + "/panel-docente/corte", {{
         method: "POST",
         credentials: "same-origin",
@@ -2234,13 +2682,18 @@ def _html_panel(base_url, datos=None, aviso=None):
       }}).then(function (r) {{ return r.json().then(function (j) {{ return {{ok: r.ok, cuerpo: j}}; }}); }})
         .then(function (res) {{
           btnCorte.disabled = false;
-          diceCorte.textContent = res.ok
-            ? ("Corte «" + etiqueta + "» guardado: " + res.cuerpo.filas + " filas.")
-            : (res.cuerpo.error || "No se pudo guardar.");
+          if (res.ok) {{
+            diceCorte.textContent = "Corte «" + etiqueta + "» guardado (" + res.cuerpo.filas + " filas).";
+            diceCorte.classList.add("ok");
+          }} else {{
+            diceCorte.textContent = res.cuerpo.error || "No se pudo guardar el corte.";
+            diceCorte.classList.add("err");
+          }}
         }})
         .catch(function () {{
           btnCorte.disabled = false;
-          diceCorte.textContent = "No se pudo guardar. Inténtalo otra vez.";
+          diceCorte.textContent = "No se pudo guardar. Inténtalo de nuevo en un momento.";
+          diceCorte.classList.add("err");
         }});
     }});
   }}
@@ -2260,15 +2713,17 @@ def _html_panel(base_url, datos=None, aviso=None):
     cuerpo = f"""
     {cabecera}
     {banda_analitica}
-    {kpis}
+    {resumen}
     {tabs_nav}
-    {pane_estudiantes}
-    {pane_cuadernillos}
-    {pane_diagnostico}
-    {pane_competencias}
+    <main>
+      {pane_estudiantes}
+      {pane_cuadernillos}
+      {pane_diagnostico}
+      {pane_competencias}
+    </main>
     {scripts}
     """
-    return _pagina("Tu curso", cuerpo)
+    return _pagina("Panel docente · " + CURSO, cuerpo)
 
 
 # --- Ficha de un estudiante --------------------------------------------------------
@@ -2279,41 +2734,42 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
                     if e.get("student_id") == sid), {})
     nombre = persona.get("nombre") or sid
     _, notas = _libro()
-    banda = f'<div class="banda">{html.escape(aviso)}</div>' if aviso else ""
+    banda = (f'<div class="banda" role="alert">{_ico("alert", 16)}<div>{html.escape(aviso)}</div></div>'
+             if aviso else "")
 
     bg_col, text_col = _avatar_color(sid)
     inics = _iniciales(nombre, sid)
-    avatar = f'<div class="avatar" style="width:48px;height:48px;font-size:16px;background:{bg_col};color:{text_col}">{html.escape(inics)}</div>'
+    avatar = (f'<div class="avatar" style="width:46px;height:46px;font-size:15px;background:{bg_col};color:{text_col}" '
+              f'aria-hidden="true">{html.escape(inics)}</div>')
 
     moodle_pill = ('<span class="pill pill-success">Devolución Moodle activa</span>'
                    if persona.get("devolucion_moodle_posible") else
                    '<span class="pill pill-neutral">Moodle sin casilla de nota</span>')
 
     datos_persona = f"""
-    <div style="display:flex; align-items:center; gap:16px; margin: 14px 0 20px;">
+    <header class="ficha-header">
       {avatar}
       <div>
-        <h1 style="margin:0 0 4px; font-size:24px;">{html.escape(nombre)}</h1>
-        <div style="font-size:13px; color:var(--text-muted); display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <h1 style="margin:0; font-size:1.45rem;">{html.escape(nombre)}</h1>
+        <div class="ficha-meta">
           <span>{html.escape(persona.get("email", "") or "sin correo")}</span>
           <span class="mono">ID: {html.escape(sid)}</span>
           <span>Último ingreso {_hace(_epoch_iso(persona.get("ultimo_ingreso")))} ({persona.get("ingresos", 0)} accesos)</span>
           {moodle_pill}
         </div>
       </div>
-    </div>
+    </header>
     """
 
-    # Por cuadernillo: traído / entregado / nota
     filas_c = ""
     for tarea, h in sorted((historial or {}).items()):
         traido = h.get("traido", {}).get(sid, "")
         entregado = h.get("entregado", {}).get(sid, "")
         nota = notas.get((sid, tarea))
-        filas_c += (f'<tr><td><b>{_nombre(tarea)}</b></td>'
+        filas_c += (f'<tr><td>{_nombre(tarea)}</td>'
                     f'<td>{_hace(_epoch_exchange(traido)) if traido else "<span class=tenue>no lo ha traído</span>"}</td>'
                     f'<td>{_hace(_epoch_exchange(entregado)) if entregado else "<span class=tenue>sin entregar</span>"}</td>'
-                    f'<td class="num">{f"<b>{nota[0]:g}</b> / {nota[1]:g}" if nota else "<span class=tenue>aún sin nota</span>"}</td></tr>')
+                    f'<td class="num">{f"<b>{nota[0]:g}</b> / {nota[1]:g}" if nota else "<span class=tenue>aún sin calificar</span>"}</td></tr>')
     cuadernillos = (f'<div class="caja table-responsive"><table class="tabla-minimalista"><thead><tr><th>Cuadernillo</th><th>Lo trajo</th>'
                     f'<th>Entregó</th><th class="num">Nota</th></tr></thead><tbody>{filas_c}</tbody></table></div>'
                     if filas_c else '<div class="caja vacia">Sin cuadernillos publicados.</div>')
@@ -2334,7 +2790,7 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
                 estado = '<span class="pill pill-danger">Atascado</span>'
             err = ""
             if e.get("ultimo_error") and not e.get("resuelto"):
-                err = (f'<div class="error-box"><div class="error-type">📌 {html.escape(e["ultimo_error"])}</div>'
+                err = (f'<div class="error-box"><div class="error-type">{_ico("terminal", 13)} {html.escape(e["ultimo_error"])}</div>'
                        f'<pre class="error-code">{html.escape(e.get("ultimo_mensaje", ""))}</pre></div>')
             filas += (
                 f'<tr><td class="mono"><b>{html.escape(e["exercise_id"])}</b></td>'
@@ -2351,7 +2807,7 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
                         and not e.get("a_medias"))
         texto = f'{resueltos} de {len(items)} resuelto{"" if len(items) == 1 else "s"}'
         if atascados:
-            texto += f' · <b style="color:var(--danger)">{atascados} atascado{"" if atascados == 1 else "s"}</b>'
+            texto += f' · <b class="mal">{atascados} atascado{"" if atascados == 1 else "s"}</b>'
         return texto
 
     def _tarjetas_competencia(comps):
@@ -2379,8 +2835,7 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
 
             detalle = f'{intentos} intento{"" if intentos == 1 else "s"}'
             if abandonos:
-                detalle += (f' · <b style="color:var(--danger)">{abandonos} '
-                            f'abandono{"" if abandonos == 1 else "s"}</b>')
+                detalle += f' · <b class="mal">{abandonos} abandono{"" if abandonos == 1 else "s"}</b>'
             if faltan > 0:
                 detalle += f' · <span class="tenue">{faltan} sin tocar</span>'
 
@@ -2388,23 +2843,20 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
             motivo = html.escape(c.get("motivo_nivel", ""))
             if nivel:
                 badge_cls = {3: "pill-success", 2: "pill-warning"}.get(nivel, "pill-danger")
-                insignia = f'<span class="pill {badge_cls}" style="font-size:13px">Nivel {nivel}</span>'
+                insignia = f'<span class="pill {badge_cls}">Nivel {nivel}</span>'
             else:
-                insignia = '<span class="pill pill-neutral" style="font-size:13px">Sin medir</span>'
-                color = "#c9ced6"
+                insignia = '<span class="pill pill-neutral">Sin medir</span>'
+                color = "#cbd5e1"
 
             tarjetas += (
-                f'<div class="comp"><div class="comp-id">'
-                f'{_etiqueta_comp(c)} · {vistos} '
-                f'ejercicio{"" if vistos == 1 else "s"} trabajado'
-                f'{"" if vistos == 1 else "s"}</div>'
-                f'<div style="margin: 6px 0 8px">{insignia}</div>'
+                f'<div class="comp"><div class="comp-top">'
+                f'<div class="comp-id">{_etiqueta_comp(c)}</div>'
+                f'{insignia}</div>'
                 f'<div class="nivel-por">{motivo}</div>'
                 f'<div class="comp-e"><b>{resueltos}</b> de {vistos} '
-                f'resuelto{"" if vistos == 1 else "s"}</div>'
-                f'<div class="barra"><div class="relleno" '
-                f'style="width:{pct}%;background:{color}"></div></div>'
-                f'<div class="comp-e" style="margin-top:8px">{detalle}</div>'
+                f'resuelto{"" if vistos == 1 else "s"} <span class="comp-pct">({pct}%)</span></div>'
+                f'<div class="barra"><div class="relleno" style="width:{pct}%;background:{color}"></div></div>'
+                f'<div class="comp-e" style="margin-top:8px;font-size:12.5px">{detalle}</div>'
                 f'<div class="comp-d">{html.escape(c.get("descripcion", ""))}</div></div>')
 
         resto = ""
@@ -2418,7 +2870,7 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
 
     semanas = sorted({e.get("cuadernillo_id") for e in ejercicios if e.get("cuadernillo_id")})
     if semanas:
-        enlace = f'{raiz}/panel-docente/estudiante/{urllib.parse.quote(sid, safe="")}'
+        enlace = f'{html.escape(raiz, quote=True)}/panel-docente/estudiante/{urllib.parse.quote(sid, safe="")}'
         fichas_semana = (f'<a href="{enlace}" '
                          f'class="{"" if semana else "puesto"}">Todo el curso</a>')
         for w in semanas:
@@ -2427,9 +2879,8 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
                 f'class="{"puesto" if semana == w else ""}">'
                 f'{html.escape(w.replace("_", " "))}</a>')
         nota = ('' if not semana else
-                '<span class="tenue chico">· una sola semana casi nunca da evidencia '
-                'suficiente para un nivel formativo completo</span>')
-        filtro_semana = f'<p class="semanas">{fichas_semana} {nota}</p>'
+                '<span class="tenue chico">Una sola semana rara vez aporta evidencia suficiente para un nivel completo</span>')
+        filtro_semana = f'<div class="semanas">{fichas_semana} {nota}</div>'
     else:
         filtro_semana = ""
 
@@ -2442,21 +2893,23 @@ def _html_ficha(base_url, sid, datos_panel, ficha, historial, aviso, semana=""):
         '<div class="caja vacia">Todavía no ha ejecutado ninguna celda de prueba.</div>')
 
     cuerpo = f"""
-    <a class="volver" href="{raiz}/panel-docente">← Volver al panel del curso</a>
+    <a class="volver" href="{html.escape(raiz, quote=True)}/panel-docente">{_ico("arrow-left", 15)} <span>Volver al panel del curso</span></a>
     {datos_persona}
     {banda}
-    <h2>Sus cuadernillos</h2>
-    {cuadernillos}
-    <h2>Cómo va por competencia</h2>
-    <p class="sub2">Ejercicios de cada competencia que ha llegado a intentar y su tasa de resolución. Un <b>abandono</b> ocurre cuando se registraron fallos sin validar la celda de prueba.</p>
-    {filtro_semana}
-    {competencias}
-    {_guia_competencias((ficha or {}).get('competencias') or [])}
-    <h2>Su recorrido, ejercicio por ejercicio</h2>
-    <p class="sub2">Detalle de cada celda de prueba ejecutada, intentos y mensaje exacto del último fallo.</p>
-    {recorrido}
+    <main>
+      <h2>Sus cuadernillos</h2>
+      {cuadernillos}
+      <h2>Cómo va por competencia</h2>
+      <p class="sub2">Ejercicios intentados y tasa de resolución por microcompetencia. Un <b>abandono</b> ocurre cuando se registran fallos sin validar la celda de prueba.</p>
+      {filtro_semana}
+      {competencias}
+      {_guia_competencias((ficha or {}).get('competencias') or [])}
+      <h2>Recorrido ejercicio por ejercicio</h2>
+      <p class="sub2">Detalle de cada celda de prueba ejecutada, intentos y mensaje exacto del último fallo.</p>
+      {recorrido}
+    </main>
     """
-    return _pagina(nombre, cuerpo)
+    return _pagina(nombre + " · Ficha docente", cuerpo)
 
 
 class PanelDocenteHandler(_BaseHandler):
